@@ -228,6 +228,33 @@ describe("X1 diagnosis engine", () => {
     expect(conv[0].score).toBeGreaterThan(0);
   });
 
+  it("excludes domains where the brand is already present", () => {
+    const rows = [
+      // brand absent on rtings → a real gap
+      record({ questionId: Q[0], engine: "Perplexity", mentioned: false, citedDomains: ["rtings.com"] }),
+      // brand present on cnet → cited, but not a gap
+      record({ questionId: Q[1], engine: "Perplexity", mentioned: true, rank: 1, citedDomains: ["cnet.com"], brandsRanked: [BRAND] }),
+    ];
+    const r = withM1M2M3(rows);
+    const conv = r.data.convergence as { domain: string; score: number }[];
+
+    expect(conv.some((c) => c.domain === "rtings.com")).toBe(true);
+    expect(conv.some((c) => c.domain === "cnet.com")).toBe(false);
+    expect(conv.every((c) => c.score > 0)).toBe(true);
+    // and no prescription tells us to go somewhere we already are
+    expect(r.suggestions.some((s) => s.targetSurface === "cnet.com")).toBe(false);
+  });
+
+  it("ranks convergent gaps by score rather than a flat constant", () => {
+    const rows = [
+      record({ questionId: Q[0], engine: "Perplexity", mentioned: false, citedDomains: ["big.com", "big.com", "small.com"] }),
+      record({ questionId: Q[1], engine: "Perplexity", mentioned: false, citedDomains: ["big.com"] }),
+    ];
+    const r = withM1M2M3(rows);
+    const byDomain = new Map(r.suggestions.map((s) => [s.targetSurface, s.priority]));
+    expect(byDomain.get("big.com")!).toBeGreaterThan(byDomain.get("small.com")!);
+  });
+
   it("softens causal language when correlation is below threshold", () => {
     const f = {
       moduleId: "x1",

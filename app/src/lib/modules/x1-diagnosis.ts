@@ -145,8 +145,12 @@ export class X1DiagnosisModule implements AnalysisModule {
         gapScores.set(domain, (gapScores.get(domain) ?? 0) + m.value);
       }
     }
+    // A zero score means the brand is already present on that domain — it is
+    // cited, but it is not a gap. Including it would generate a prescription to
+    // "establish presence" somewhere presence already exists.
     const convergence = [...gapScores.entries()]
       .map(([domain, score]) => ({ domain, score }))
+      .filter((c) => c.score > 0)
       .sort((a, b) => b.score - a.score)
       .slice(0, 15);
 
@@ -193,11 +197,14 @@ export class X1DiagnosisModule implements AnalysisModule {
         { component: "DiagnosisCard", title: "三条收敛诊断", dataKey: "diagnoses" },
         { component: "DataTable", title: "诊断收敛点", dataKey: "convergence" },
       ],
-      suggestions: convergence.slice(0, 8).map((c, i) => ({
+      suggestions: convergence.slice(0, 8).map((c) => ({
         action: `在 ${c.domain} 建立内容存在 (跨模块收敛的最高杠杆信源)`,
         targetSurface: c.domain,
         sourceModule: this.id,
-        priority: c.score + 50, // convergent gaps outrank single-module ones
+        // Scale by the gap rather than adding a flat constant — a constant
+        // makes every convergent domain look equally urgent, which discards
+        // the ranking the gap score exists to express.
+        priority: Math.round(c.score * 5),
         dualEngine: true,
         evidence: `convergent_source_gap=${c.score}`,
       })),
