@@ -116,6 +116,77 @@ export function generateSampleRecords(config: VisibilityConfig, seed = 42): RawR
   return rows;
 }
 
+/** Domains that plausibly rank for TV shopping queries in the demo market. */
+const SERP_POOL = [
+  "rtings.com",
+  "cnet.com",
+  "wirecutter.com",
+  "tomsguide.com",
+  "bestbuy.com",
+  "amazon.com",
+  "digitaltrends.com",
+  "techradar.com",
+  "reddit.com",
+  "youtube.com",
+  "avsforum.com",
+  "pcmag.com",
+];
+
+const PAA_POOL = [
+  "What size TV is best for my room?",
+  "Is OLED worth it over Mini-LED?",
+  "How many nits do I need for a bright room?",
+  "Do I need 120Hz for gaming?",
+  "Which TV brand is most reliable?",
+  "What is the best TV under $1000?",
+];
+
+export function generateSampleSerpRecords(
+  config: VisibilityConfig,
+  seed = 77,
+): RawRecordRow[] {
+  const rand = rng(seed);
+  const official = config.brand.official_domains[0];
+  let n = 0;
+
+  return config.keyword_set.map((kw) => {
+    const shuffled = [...SERP_POOL].sort(() => rand() - 0.5).slice(0, 10);
+
+    // Navigational (brand-name) queries are easy to own; category queries are not.
+    // This is the "占品牌名, 丢品类需求" shape M12 exists to detect.
+    const rankProb = kw.intent === "navigational" ? 0.95 : 0.2;
+    const brandRanked = rand() < rankProb;
+    const domains = brandRanked
+      ? [...shuffled.slice(0, 2), official, ...shuffled.slice(2)].slice(0, 10)
+      : shuffled;
+
+    const brandIdx = domains.indexOf(official);
+    const paaCount = Math.floor(rand() * 5);
+
+    return {
+      id: `sample-serp-${++n}`,
+      runId: "sample-run",
+      collector: "serp.llm",
+      sourceType: "serp",
+      key: kw.term,
+      payload: {
+        term: kw.term,
+        intent: kw.intent,
+        domains,
+        brandRanked,
+        brandPosition: brandIdx === -1 ? null : brandIdx + 1,
+        paa: [...PAA_POOL].sort(() => rand() - 0.5).slice(0, paaCount),
+        features: rand() < 0.4 ? ["featured_snippet", "paa"] : ["paa"],
+        monthlyVolume: kw.monthly_volume,
+        volumeConfidence: kw.volume_confidence,
+      },
+      objectRef: null,
+      fetchedAt: new Date("2026-07-28T00:00:00Z"),
+      confidenceLabel: "sample",
+    } as RawRecordRow;
+  });
+}
+
 export interface SampleRun {
   runId: string;
   config: VisibilityConfig;
@@ -131,7 +202,10 @@ export async function getSampleRun(): Promise<SampleRun> {
   if (cached) return cached;
 
   const config = DEMO_CONFIG;
-  const rawRecords = generateSampleRecords(config);
+  const rawRecords = [
+    ...generateSampleRecords(config),
+    ...generateSampleSerpRecords(config),
+  ];
   const integrity = new IntegrityValidator(config);
   const engine = buildModuleEngine();
 

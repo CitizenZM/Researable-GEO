@@ -3,6 +3,7 @@ import {
   M1Panel,
   M2Panel,
   M3Panel,
+  M12Panel,
   M14Panel,
   OverviewPanel,
   X1Panel,
@@ -25,6 +26,12 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    label: '搜索 & 社区',
+    items: [
+      { id: 'm12', mid: 'M12', label: 'SEO关键词战场' },
+    ],
+  },
+  {
     label: '综合层',
     items: [
       { id: 'x1', mid: 'X1', label: '跨模块诊断引擎' },
@@ -41,6 +48,7 @@ export default async function Home() {
   const m1 = modules.get('m1');
   const m2 = modules.get('m2');
   const m3 = modules.get('m3');
+  const m12 = modules.get('m12');
   const x1 = modules.get('x1');
 
   return (
@@ -64,6 +72,7 @@ export default async function Home() {
       <M1Panel module={m1} />
       <M2Panel module={m2} />
       <M3Panel module={m3} />
+      <M12Panel module={m12} />
       <X1Panel module={x1} />
       {/* Prescriptions are only as trustworthy as the modules that produced them. */}
       <X2Panel prescriptions={prescriptions} confidence={panelConfidence(m1)} />

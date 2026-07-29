@@ -43,6 +43,14 @@ export interface LLMClient {
     category: string;
     market: string;
   }): Promise<{ text: string; citedDomains: string[] }>;
+
+  /** Approximates a Google SERP for a keyword (see SerpCollector). */
+  simulateSerp(input: {
+    term: string;
+    market: string;
+    category: string;
+    brandName: string;
+  }): Promise<{ domains: string[]; paa: string[]; features: string[] }>;
 }
 
 function extractJson(text: string): unknown {
@@ -179,6 +187,46 @@ Return {"relevant": boolean, "reason": "<12 words or fewer>"}`;
       : [];
 
     return { text, citedDomains };
+  }
+
+  async simulateSerp(input: {
+    term: string;
+    market: string;
+    category: string;
+    brandName: string;
+  }): Promise<{ domains: string[]; paa: string[]; features: string[] }> {
+    const system = [
+      "You approximate what a Google search results page looks like for a shopping query.",
+      "List the domains that realistically rank in the organic top 10 for this term,",
+      "the People-Also-Ask questions Google typically shows, and which SERP features appear.",
+      "Report the landscape as it plausibly is — do not favour any particular brand.",
+      "Respond with a single JSON object and no other prose.",
+    ].join(" ");
+
+    const user = `QUERY: ${input.term}
+MARKET: ${input.market}
+CATEGORY: ${input.category}
+
+Return JSON:
+{
+  "domains": string[],   // bare domains, organic top 10, in rank order
+  "paa": string[],       // People-Also-Ask questions, up to 6
+  "features": string[]   // e.g. "featured_snippet", "shopping_pack", "video_carousel", "paa"
+}`;
+
+    const raw = await this.json<{ domains: string[]; paa: string[]; features: string[] }>(
+      system,
+      user,
+      1200,
+    );
+
+    return {
+      domains: Array.isArray(raw.domains)
+        ? raw.domains.filter(Boolean).map(normaliseDomain).slice(0, 10)
+        : [],
+      paa: Array.isArray(raw.paa) ? raw.paa.filter(Boolean).slice(0, 6) : [],
+      features: Array.isArray(raw.features) ? raw.features.filter(Boolean) : [],
+    };
   }
 }
 

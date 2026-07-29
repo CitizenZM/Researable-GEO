@@ -1,10 +1,14 @@
 import type { VisibilityConfig } from "@/lib/config/schema";
 import { CollectorRegistry, type RawRecordDraft } from "@/lib/collectors/base";
 import { aiEngineCollectors } from "@/lib/collectors/ai-engine";
+import { SerpCollector } from "@/lib/collectors/serp";
 import { ModuleEngine, type ModuleResult } from "@/lib/modules/base";
 import { M1GeoModule } from "@/lib/modules/m1-geo";
 import { M2MindwordModule } from "@/lib/modules/m2-mindword";
 import { M3CompetitorModule } from "@/lib/modules/m3-competitor";
+import { M4SourcesModule } from "@/lib/modules/m4-sources";
+import { M12SeoModule } from "@/lib/modules/m12-seo";
+import { M13CommunityModule } from "@/lib/modules/m13-community";
 import { X1DiagnosisModule } from "@/lib/modules/x1-diagnosis";
 import { generatePrescriptions, type Prescription } from "@/lib/modules/x2-prescriptions";
 import { IntegrityValidator, IntegrityViolation } from "@/lib/integrity/validator";
@@ -53,12 +57,16 @@ export function buildModuleEngine(): ModuleEngine {
     .register(new M1GeoModule())
     .register(new M2MindwordModule())
     .register(new M3CompetitorModule())
+    .register(new M4SourcesModule())
+    .register(new M13CommunityModule())
+    .register(new M12SeoModule())
     .register(new X1DiagnosisModule());
 }
 
 export function buildCollectorRegistry(config: VisibilityConfig): CollectorRegistry {
   const reg = new CollectorRegistry();
   for (const c of aiEngineCollectors(config.ai_engines)) reg.register(c);
+  if (config.keyword_set.length > 0) reg.register(new SerpCollector());
   return reg;
 }
 

@@ -6,6 +6,8 @@ export { M2Panel } from './M2Panel';
 export type { M2PanelProps } from './M2Panel';
 export { M3Panel } from './M3Panel';
 export type { M3PanelProps } from './M3Panel';
+export { M12Panel } from './M12Panel';
+export type { M12PanelProps } from './M12Panel';
 export { X1Panel } from './X1Panel';
 export type { X1PanelProps } from './X1Panel';
 export { X2Panel } from './X2Panel';
