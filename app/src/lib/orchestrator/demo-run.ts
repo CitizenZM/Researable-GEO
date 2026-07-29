@@ -187,6 +187,72 @@ export function generateSampleSerpRecords(
   });
 }
 
+/**
+ * Sample PR/media corpus, deliberately noisy so the L3 funnel has something to
+ * remove: syndicated reprints, deal-aggregator posts, and off-category articles
+ * — the three noise classes that inflate raw competitor 声量 in practice.
+ */
+export function generateSamplePrRecords(
+  config: VisibilityConfig,
+  seed = 91,
+): RawRecordRow[] {
+  const rand = rng(seed);
+  const rows: RawRecordRow[] = [];
+  let n = 0;
+
+  const editorial = ["cnet.com", "tomsguide.com", "digitaltrends.com", "techradar.com", "avsforum.com"];
+  const noise = ["slickdeals.net", "dealnews.com", "coupons.example.com"];
+
+  const scopes = [
+    { name: config.brand.name, articles: 18, noiseRatio: 0.15, syndicationRatio: 0.15 },
+    // Competitors buy far more syndication — this is what M9 exists to expose.
+    ...config.competitors.slice(0, 2).map((c, i) => ({
+      name: c.name,
+      articles: 40 + i * 20,
+      noiseRatio: 0.35,
+      syndicationRatio: 0.4,
+    })),
+  ];
+
+  for (const scope of scopes) {
+    // A small pool of real headlines; syndication reprints them verbatim.
+    const headlines = Array.from(
+      { length: Math.ceil(scope.articles * (1 - scope.syndicationRatio)) },
+      (_, i) => `${scope.name} announces ${config.category.name} lineup update ${i + 1}`,
+    );
+
+    for (let i = 0; i < scope.articles; i++) {
+      const isNoise = rand() < scope.noiseRatio;
+      const domain = isNoise
+        ? noise[Math.floor(rand() * noise.length)]
+        : editorial[Math.floor(rand() * editorial.length)];
+      const title = headlines[Math.floor(rand() * headlines.length)];
+
+      rows.push({
+        id: `sample-pr-${++n}`,
+        runId: "sample-run",
+        collector: "pr.sample",
+        sourceType: "pr",
+        key: scope.name,
+        payload: {
+          brandScope: scope.name,
+          url: `https://${domain}/article-${n}`,
+          domain,
+          title: isNoise ? `${scope.name} discount roundup ${n}` : title,
+          text: isNoise
+            ? `Save on electronics today. Coupon codes and deals roundup.`
+            : `${scope.name} expands its ${config.category.name} range with new models.`,
+        },
+        objectRef: null,
+        fetchedAt: new Date("2026-07-28T00:00:00Z"),
+        confidenceLabel: "sample",
+      } as RawRecordRow);
+    }
+  }
+
+  return rows;
+}
+
 export interface SampleRun {
   runId: string;
   config: VisibilityConfig;
@@ -205,6 +271,7 @@ export async function getSampleRun(): Promise<SampleRun> {
   const rawRecords = [
     ...generateSampleRecords(config),
     ...generateSampleSerpRecords(config),
+    ...generateSamplePrRecords(config),
   ];
   const integrity = new IntegrityValidator(config);
   const engine = buildModuleEngine();

@@ -8,6 +8,7 @@ import { M2MindwordModule } from "@/lib/modules/m2-mindword";
 import { M3CompetitorModule } from "@/lib/modules/m3-competitor";
 import { M4SourcesModule } from "@/lib/modules/m4-sources";
 import { M12SeoModule } from "@/lib/modules/m12-seo";
+import { M9CleaningModule } from "@/lib/modules/m9-cleaning";
 import { M13CommunityModule } from "@/lib/modules/m13-community";
 import { X1DiagnosisModule } from "@/lib/modules/x1-diagnosis";
 import { generatePrescriptions, type Prescription } from "@/lib/modules/x2-prescriptions";
@@ -59,6 +60,7 @@ export function buildModuleEngine(): ModuleEngine {
     .register(new M3CompetitorModule())
     .register(new M4SourcesModule())
     .register(new M13CommunityModule())
+    .register(new M9CleaningModule())
     .register(new M12SeoModule())
     .register(new X1DiagnosisModule());
 }
