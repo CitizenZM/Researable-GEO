@@ -1,65 +1,73 @@
-import Image from "next/image";
+import { AppShell, type NavGroup } from '@/components/ui';
+import {
+  M1Panel,
+  M2Panel,
+  M3Panel,
+  M14Panel,
+  OverviewPanel,
+  X1Panel,
+  X2Panel,
+} from '@/components/panels';
+import { panelConfidence } from '@/components/panels/types';
+import { getSampleRun } from '@/lib/orchestrator/demo-run';
 
-export default function Home() {
+const NAV_GROUPS: NavGroup[] = [
+  {
+    label: '概览',
+    items: [{ id: 'overview', label: '总览' }],
+  },
+  {
+    label: 'AI & 心智',
+    items: [
+      { id: 'm1', mid: 'M1', label: 'GEO/AI可见度' },
+      { id: 'm2', mid: 'M2', label: '心智词覆盖分层' },
+      { id: 'm3', mid: 'M3', label: '竞品可见度对比' },
+    ],
+  },
+  {
+    label: '综合层',
+    items: [
+      { id: 'x1', mid: 'X1', label: '跨模块诊断引擎' },
+      { id: 'x2', mid: 'X2', label: '处方清单' },
+      { id: 'm14', mid: 'M14', label: '能力全景' },
+    ],
+  },
+];
+
+export default async function Home() {
+  const run = await getSampleRun();
+  const { config, modules, prescriptions, isSample } = run;
+
+  const m1 = modules.get('m1');
+  const m2 = modules.get('m2');
+  const m3 = modules.get('m3');
+  const x1 = modules.get('x1');
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <AppShell
+      navGroups={NAV_GROUPS}
+      logo={
+        <>
+          Visibility<span>·</span>OS
+        </>
+      }
+      topbarControls={
+        <>
+          <span className="chip">{config.brand.name}</span>
+          <span className="chip">{config.category.name}</span>
+          <span className="chip">{config.category.market}</span>
+        </>
+      }
+      sampleBadge={isSample ? '样例数据 SAMPLE' : undefined}
+    >
+      <OverviewPanel config={config} m1={m1} m2={m2} m3={m3} x1={x1} />
+      <M1Panel module={m1} />
+      <M2Panel module={m2} />
+      <M3Panel module={m3} />
+      <X1Panel module={x1} />
+      {/* Prescriptions are only as trustworthy as the modules that produced them. */}
+      <X2Panel prescriptions={prescriptions} confidence={panelConfidence(m1)} />
+      <M14Panel />
+    </AppShell>
   );
 }

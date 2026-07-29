@@ -1,3 +1,5 @@
+'use client';
+
 import { Note, PanelSection } from '@/components/ui';
 import { COLORS } from '@/lib/tokens';
 

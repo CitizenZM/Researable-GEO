@@ -1,5 +1,6 @@
+'use client';
+
 import {
-  BarChart,
   DataTable,
   EmptyState,
   Note,
@@ -8,6 +9,7 @@ import {
   type DataTableColumn,
   type PillVariant,
 } from '@/components/ui';
+import { ColoredBarChart } from './ColoredBarChart';
 import { COLORS, MINDWORD_STATE_COLORS, type MindwordState } from '@/lib/tokens';
 import type { ModuleResult } from '@/lib/modules/base';
 import {
@@ -90,16 +92,17 @@ export function M2Panel({ module }: M2PanelProps) {
               {data.chart.length === 0 ? (
                 <EmptyState reason="没有任何心智词被提问，无法作图" height={250} />
               ) : (
-                <BarChart
-                  data={data.chart.map((c) => ({ label: c.label, value: c.value }))}
+                <ColoredBarChart
+                  data={data.chart.map((c) => ({
+                    label: c.label,
+                    value: c.value,
+                    color: MINDWORD_STATE_COLORS[c.state] ?? COLORS.neutralBar,
+                  }))}
                   series={[{ key: 'value', name: '提及率' }]}
                   orientation="horizontal"
                   valueFormat="percent"
                   valueMax={100}
                   categoryWidth={130}
-                  colorFor={(_, i) =>
-                    MINDWORD_STATE_COLORS[data.chart[i]?.state] ?? COLORS.neutralBar
-                  }
                   ariaLabel="各心智词的 AI 提及率，条形颜色对应四态分层"
                   dataTableToggle={{
                     columns: [

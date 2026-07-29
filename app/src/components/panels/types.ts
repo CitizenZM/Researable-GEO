@@ -1,9 +1,8 @@
 import type { ModuleResult } from '@/lib/modules/base';
-import type { ConfidenceLevel } from '@/lib/tokens';
+import type { ConfidenceLevel, MindwordState } from '@/lib/tokens';
 import type { MatrixCell } from '@/components/ui/MatrixHeatmap';
 import type { DiagnosisTone } from '@/components/ui/DiagnosisCard';
 import type { KpiAccent } from '@/components/ui/KpiCard';
-import type { MindwordState } from '@/lib/tokens';
 
 /**
  * Typed views over `ModuleResult.data`. The modules build these payloads

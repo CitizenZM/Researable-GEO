@@ -1,5 +1,6 @@
+'use client';
+
 import {
-  BarChart,
   DataTable,
   EmptyState,
   Note,
@@ -7,6 +8,7 @@ import {
   Pill,
   type DataTableColumn,
 } from '@/components/ui';
+import { ColoredBarChart } from './ColoredBarChart';
 import { seriesColor } from '@/lib/tokens';
 import type { ModuleResult } from '@/lib/modules/base';
 import {
@@ -74,13 +76,16 @@ export function M3Panel({ module }: M3PanelProps) {
           <div className="row2">
             <div>
               <h4>品牌 AI 提及率横向对比</h4>
-              <BarChart
-                data={data.chart.map((c) => ({ label: c.label, value: c.value }))}
+              <ColoredBarChart
+                data={data.chart.map((c, i) => ({
+                  label: c.label,
+                  value: c.value,
+                  color: seriesColor(Boolean(c.isOwn), i),
+                }))}
                 series={[{ key: 'value', name: '提及率' }]}
                 orientation="vertical"
                 valueFormat="percent"
                 valueMax={100}
-                colorFor={(_, i) => seriesColor(Boolean(data.chart[i]?.isOwn), i)}
                 ariaLabel="本品与竞品的 AI 提及率对比，本品为品牌橙色"
                 dataTableToggle={{
                   columns: [

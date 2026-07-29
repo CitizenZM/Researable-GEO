@@ -1,3 +1,5 @@
+'use client';
+
 import {
   BarChart,
   DiagnosisCard,
@@ -7,6 +9,7 @@ import {
   PanelSection,
   type KpiCardProps,
 } from '@/components/ui';
+import { ColoredBarChart } from './ColoredBarChart';
 import { BRAND_COLOR, COLORS, seriesColor } from '@/lib/tokens';
 import type { VisibilityConfig } from '@/lib/config/schema';
 import type { ModuleResult } from '@/lib/modules/base';
@@ -122,14 +125,17 @@ export function OverviewPanel({ config, m1, m2, m3, x1 }: OverviewPanelProps) {
         <div>
           <h4>品牌 AI 提及率对比</h4>
           {d3 && d3.chart.length > 0 ? (
-            <BarChart
+            <ColoredBarChart
               small
-              data={d3.chart.map((c) => ({ label: c.label, value: c.value }))}
+              data={d3.chart.map((c, i) => ({
+                label: c.label,
+                value: c.value,
+                color: seriesColor(Boolean(c.isOwn), i),
+              }))}
               series={[{ key: 'value', name: '提及率' }]}
               orientation="vertical"
               valueFormat="percent"
               valueMax={100}
-              colorFor={(_, i) => seriesColor(Boolean(d3.chart[i]?.isOwn), i)}
               ariaLabel="本品与竞品的 AI 提及率对比，本品为品牌橙色"
               dataTableToggle={{
                 columns: [
