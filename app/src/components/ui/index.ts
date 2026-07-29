@@ -44,6 +44,10 @@ export type { PillProps, PillVariant } from './Pill';
 export { Note } from './Note';
 export type { NoteProps } from './Note';
 
+export { SiteNav } from './SiteNav';
+export type { SiteNavProps, SiteNavLink } from './SiteNav';
+export { CrossPageLinks } from './CrossPageLinks';
+
 // Charts re-exported for a single import surface.
 export { ChartFrame } from '../charts/ChartFrame';
 export type { ChartFrameProps, DataTableToggle } from '../charts/ChartFrame';

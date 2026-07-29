@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { CrossPageLinks } from './CrossPageLinks';
 
 export interface NavItem {
   /** Target section DOM id (without `#`). */
@@ -116,6 +117,7 @@ export function AppShell({
           ☰
         </button>
         <div className="logo">{logo ?? <>Visibility<span>·</span>OS</>}</div>
+        <CrossPageLinks />
         {topbarControls}
         {sampleBadge ? <div className="sample">{sampleBadge}</div> : null}
       </header>

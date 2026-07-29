@@ -91,7 +91,7 @@ export default async function Home() {
       <X1Panel module={x1} />
       {/* Prescriptions are only as trustworthy as the modules that produced them. */}
       <X2Panel prescriptions={prescriptions} confidence={panelConfidence(m1)} />
-      <M14Panel />
+      <M14Panel availableModuleIds={[...modules.keys()]} />
     </AppShell>
   );
 }

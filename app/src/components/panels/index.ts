@@ -18,4 +18,5 @@ export { X1Panel } from './X1Panel';
 export type { X1PanelProps } from './X1Panel';
 export { X2Panel } from './X2Panel';
 export type { X2PanelProps } from './X2Panel';
-export { M14Panel, CAPABILITIES } from './M14Panel';
+export { M14Panel } from './M14Panel';
+export type { M14PanelProps } from './M14Panel';
