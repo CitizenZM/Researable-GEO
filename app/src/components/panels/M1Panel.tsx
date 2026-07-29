@@ -59,7 +59,19 @@ const SOURCE_GAP_COLUMNS: DataTableColumn<SourceGapRow>[] = [
 ];
 
 /** 漏斗越上游越值钱 — colour ramps from brand orange down to neutral slate. */
-const FUNNEL_COLORS = [COLORS.brand, COLORS.blueLine, COLORS.slateMid, COLORS.neutralBar];
+/**
+ * Funnel bar color encodes COVERAGE, not position.
+ *
+ * Colouring by array index would make the palette look meaningful while saying
+ * nothing — the reader infers a ranking that isn't there. These thresholds
+ * mirror the question-matrix cells so 绿/琥珀/粉 mean the same thing everywhere.
+ */
+function funnelColor(pct: number): string {
+  if (pct >= 70) return COLORS.green;
+  if (pct >= 40) return COLORS.cellPart;
+  if (pct > 0) return COLORS.brand;
+  return COLORS.cellNone;
+}
 
 export interface M1PanelProps {
   module: ModuleResult | undefined;
@@ -94,7 +106,7 @@ export function M1Panel({ module }: M1PanelProps) {
                   label: s.label,
                   value: s.value,
                   display: s.display,
-                  color: FUNNEL_COLORS[i % FUNNEL_COLORS.length],
+                  color: funnelColor(s.value),
                 }))}
               />
               <Note>

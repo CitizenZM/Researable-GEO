@@ -17,6 +17,11 @@ export interface ChartFrameProps {
   children: ReactNode;
   /** Renders `.chartbox sm` (210px) instead of `.chartbox` (250px). */
   small?: boolean;
+  /**
+   * Explicit pixel height, overriding the 250/210 default. Needed for
+   * category charts whose row count exceeds what the default box can label.
+   */
+  height?: number;
   /** Accessible description of what the chart shows. */
   ariaLabel?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- generic table payload is erased at this boundary
@@ -26,6 +31,7 @@ export interface ChartFrameProps {
 export function ChartFrame({
   children,
   small,
+  height,
   ariaLabel,
   dataTableToggle,
 }: ChartFrameProps) {
@@ -34,14 +40,25 @@ export function ChartFrame({
 
   return (
     <>
-      <figure
+      {/*
+        The sized box must be a plain block element. Recharts' ResponsiveContainer
+        measures its parent on mount, and an ancestor carrying role="img" reports
+        a zero-size content box — which collapses every chart to width:0/height:0.
+        The accessible label therefore lives on an inner wrapper, not on the
+        element ResponsiveContainer measures.
+      */}
+      <div
         className={small ? 'chartbox sm' : 'chartbox'}
-        style={{ margin: 0 }}
-        role="img"
-        aria-label={ariaLabel}
+        style={height ? { height } : undefined}
       >
-        {children}
-      </figure>
+        <div
+          role="img"
+          aria-label={ariaLabel}
+          style={{ width: '100%', height: '100%' }}
+        >
+          {children}
+        </div>
+      </div>
       {dataTableToggle ? (
         <>
           <button

@@ -15,7 +15,7 @@ import {
   CHART_DEFAULTS,
   COLORS,
   GRID_PROPS,
-  seriesColor,
+  lineSeriesColor,
 } from '@/lib/tokens';
 import { ChartFrame, type DataTableToggle } from './ChartFrame';
 
@@ -124,7 +124,7 @@ export function LineChart({
           {series.map((s) => {
             const own = Boolean(s.isOwnBrand);
             const color =
-              s.color ?? seriesColor(own, own ? 0 : competitorIndex++);
+              s.color ?? lineSeriesColor(own, own ? 0 : competitorIndex++);
             return (
               <Line
                 key={s.key}

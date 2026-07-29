@@ -138,8 +138,22 @@ export const COMPETITOR_SERIES = [
   COLORS.purple,
 ] as const;
 
-/** Pick a series color by whether the row is the audited brand. */
-export function seriesColor(isOwnBrand: boolean, index = 0): string {
+/**
+ * Categorical bar color: encodes ONLY "is this the audited brand".
+ *
+ * In a bar chart each bar is already labeled, so varying competitor hues adds
+ * no information and actively misleads — a reader infers the colors mean
+ * something. Own brand orange, every competitor the same grey.
+ */
+export function seriesColor(isOwnBrand: boolean, _index = 0): string {
+  return isOwnBrand ? BRAND_COLOR : COMPETITOR_COLOR;
+}
+
+/**
+ * Line/multi-series color: competitors DO need distinct hues here, because
+ * overlapping lines cannot be told apart by position alone.
+ */
+export function lineSeriesColor(isOwnBrand: boolean, index = 0): string {
   return isOwnBrand
     ? BRAND_COLOR
     : COMPETITOR_SERIES[index % COMPETITOR_SERIES.length];

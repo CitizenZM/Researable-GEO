@@ -103,6 +103,12 @@ export function M2Panel({ module }: M2PanelProps) {
                   valueFormat="percent"
                   valueMax={100}
                   categoryWidth={130}
+                  /*
+                   * 13+ categories do not fit the default 250px box — Recharts
+                   * silently drops tick labels when they collide, which reads
+                   * as bars belonging to the wrong row. Grow with the data.
+                   */
+                  height={Math.max(250, data.chart.length * 26 + 40)}
                   ariaLabel="各心智词的 AI 提及率，条形颜色对应四态分层"
                   dataTableToggle={{
                     columns: [

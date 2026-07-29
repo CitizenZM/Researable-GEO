@@ -40,6 +40,8 @@ export interface BarChartProps {
   valueMax?: number;
   legend?: 'bottom' | 'none';
   small?: boolean;
+  /** Explicit pixel height; overrides the default box. */
+  height?: number;
   ariaLabel?: string;
   categoryWidth?: number;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- generic table payload
@@ -55,6 +57,7 @@ export function BarChart({
   valueMax,
   legend = 'none',
   small,
+  height,
   ariaLabel,
   categoryWidth = 110,
   dataTableToggle,
@@ -80,6 +83,7 @@ export function BarChart({
   return (
     <ChartFrame
       small={small}
+      height={height}
       ariaLabel={ariaLabel}
       dataTableToggle={dataTableToggle}
     >
