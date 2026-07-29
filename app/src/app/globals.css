@@ -1,0 +1,660 @@
+@import "tailwindcss";
+
+/* ============================================================
+   Visibility·OS design tokens — ported verbatim from
+   docs/system_docs/visibility_dashboard.html (normative baseline)
+   ============================================================ */
+:root {
+  --ink: #1a1e27;
+  --sub: #616a79;
+  --line: #e6e9f0;
+  --bg: #f3f5f9;
+  --card: #fff;
+  --brand: #e8792b;
+  --blue: #2f5fd0;
+  --green: #1f8a5b;
+  --amber: #c07a00;
+  --red: #c8102e;
+  --purple: #6b46c1;
+  --grey: #aab3c2;
+  --shadow: 0 1px 3px rgba(20, 30, 60, .06), 0 1px 2px rgba(20, 30, 60, .04);
+  --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  /* extended palette used throughout the body */
+  --topbar: #0f1729;
+  --topbar-2: #1c2740;
+  --topbar-line: #2b3a5c;
+  --topbar-chip-fg: #b8c4dc;
+  --muted: #9aa3b2;
+  --mid-bg: #eef2f8;
+  --th-bg: #fafbfd;
+  --row-hover: #fafcff;
+  --card-soft: #fbfcfe;
+  --nav-hover: #e9edf5;
+  --sample-bg: #3a2a12;
+  --sample-fg: #f0b866;
+  --sample-line: #5c451c;
+  --flow-fg: #d6e2ff;
+  --cell-part: #f0b866;
+  --cell-part-fg: #3a2a12;
+  --cell-none: #f3c0c9;
+  --cell-none-fg: #7a1220;
+  --off: #cfd6e0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------------- top bar ---------------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #0f1729;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 22px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+}
+
+.topbar .logo {
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: .02em;
+}
+
+.topbar .logo span {
+  color: var(--brand);
+}
+
+.topbar .sel {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #1c2740;
+  border: 1px solid #2b3a5c;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+.topbar .sel b {
+  color: var(--brand);
+}
+
+.topbar select {
+  background: #1c2740;
+  color: #fff;
+  border: none;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+
+.topbar .chip {
+  font-size: 11.5px;
+  background: #1c2740;
+  border: 1px solid #2b3a5c;
+  border-radius: 16px;
+  padding: 3px 11px;
+  color: #b8c4dc;
+}
+
+.topbar .sample {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  background: #3a2a12;
+  color: #f0b866;
+  border: 1px solid #5c451c;
+  border-radius: 16px;
+  padding: 3px 12px;
+}
+
+.topbar .burger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: #1c2740;
+  border: 1px solid #2b3a5c;
+  border-radius: 8px;
+  color: #b8c4dc;
+  padding: 4px 9px;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ---------------- layout ---------------- */
+.layout {
+  display: flex;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+aside {
+  position: sticky;
+  top: 47px;
+  align-self: flex-start;
+  width: 216px;
+  height: calc(100vh - 47px);
+  overflow-y: auto;
+  padding: 16px 10px 60px;
+  font-size: 12.8px;
+}
+
+aside .grp {
+  margin: 12px 6px 4px;
+  font-size: 10px;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: #9aa3b2;
+}
+
+aside a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sub);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin: 1px 0;
+}
+
+aside a:hover {
+  background: #e9edf5;
+  color: var(--ink);
+}
+
+aside a.active {
+  background: var(--blue);
+  color: #fff;
+}
+
+aside a .mid {
+  font-family: var(--mono);
+  font-size: 10px;
+  opacity: .7;
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+  padding: 22px 26px 120px;
+}
+
+/* ---------------- section ---------------- */
+.sec {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px 22px;
+  margin: 0 0 18px;
+  box-shadow: var(--shadow);
+  /* required: anchor jumps must clear the sticky topbar */
+  scroll-margin-top: 60px;
+}
+
+.sechd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.sechd .mid {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: #eef2f8;
+  color: var(--sub);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.sechd h2 {
+  font-size: 19px;
+  margin: 0;
+}
+
+.sechd .badge {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  padding: 2px 9px;
+  border-radius: 14px;
+}
+
+.subtitle {
+  color: var(--sub);
+  font-size: 13px;
+  margin: 2px 0 14px;
+}
+
+.mid {
+  font-family: var(--mono);
+}
+
+h4 {
+  font-size: 13px;
+  margin: 14px 0 6px;
+  color: var(--ink);
+}
+
+/* ---------------- confidence badges ---------------- */
+.b-sample {
+  background: #fbf1de;
+  color: var(--amber);
+}
+
+.b-real {
+  background: #e7f4ee;
+  color: var(--green);
+}
+
+.b-measured {
+  background: #e9f0fc;
+  color: var(--blue);
+}
+
+/* 4th confidence level (doc 04 §7) — dashed border marks inference */
+.b-estimated {
+  background: #fbf1de;
+  color: var(--amber);
+  border: 1px dashed var(--amber);
+}
+
+/* ---------------- KPI ---------------- */
+.kpi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 10px 0 14px;
+}
+
+.kpi .c {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px 13px;
+  background: #fbfcfe;
+}
+
+.kpi .c .l {
+  font-size: 11.5px;
+  color: var(--sub);
+}
+
+.kpi .c .n {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  margin: 1px 0;
+  line-height: 1.15;
+}
+
+.kpi .c small {
+  font-size: 10.5px;
+  color: #9aa3b2;
+}
+
+.kpi .c.br {
+  border-top: 3px solid var(--brand);
+}
+
+.kpi .c.bl {
+  border-top: 3px solid var(--blue);
+}
+
+.kpi .c.gr {
+  border-top: 3px solid var(--green);
+}
+
+.kpi .c.am {
+  border-top: 3px solid var(--amber);
+}
+
+.kpi .c.rd {
+  border-top: 3px solid var(--red);
+}
+
+/* ---------------- grids ---------------- */
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.row3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.capgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 9px;
+  margin-top: 8px;
+}
+
+.chartbox {
+  position: relative;
+  height: 250px;
+  margin-top: 6px;
+}
+
+.chartbox.sm {
+  height: 210px;
+}
+
+/* ---------------- tables ---------------- */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12.5px;
+  margin: 8px 0;
+}
+
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  padding: 7px 9px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  color: var(--sub);
+  font-weight: 600;
+  font-size: 11.5px;
+  background: #fafbfd;
+}
+
+tbody tr:hover {
+  background: #fafcff;
+}
+
+.presc th {
+  cursor: pointer;
+  user-select: none;
+}
+
+.presc th:hover {
+  color: var(--blue);
+}
+
+/* ---------------- pills ---------------- */
+.pill {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.p-g {
+  background: #e7f4ee;
+  color: var(--green);
+}
+
+.p-a {
+  background: #fbf1de;
+  color: var(--amber);
+}
+
+.p-r {
+  background: #fbe9ec;
+  color: var(--red);
+}
+
+.p-k {
+  background: #eceff4;
+  color: var(--sub);
+}
+
+.p-b {
+  background: #e9f0fc;
+  color: var(--blue);
+}
+
+/* ---------------- diagnostics ---------------- */
+.diag {
+  border-radius: 11px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+}
+
+.diag.warn {
+  background: #fff8ee;
+  border-left: 4px solid var(--amber);
+}
+
+.diag.ok {
+  background: #f0f9f4;
+  border-left: 4px solid var(--green);
+}
+
+.diag.info {
+  background: #eef4ff;
+  border-left: 4px solid var(--blue);
+}
+
+.diag .t {
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+/* ---------------- matrix heatmap ---------------- */
+.matrix {
+  display: grid;
+  gap: 3px;
+  margin-top: 8px;
+  font-size: 11px;
+}
+
+.matrix .h {
+  font-weight: 600;
+  color: var(--sub);
+  font-size: 10.5px;
+  padding: 4px;
+}
+
+.matrix .q {
+  padding: 5px 7px;
+  background: #fafbfd;
+  border-radius: 5px;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  font-weight: 700;
+  font-size: 11px;
+  min-height: 30px;
+}
+
+.c-full {
+  background: #1f8a5b;
+  color: #fff;
+}
+
+.c-part {
+  background: #f0b866;
+  color: #3a2a12;
+}
+
+.c-none {
+  background: #f3c0c9;
+  color: #7a1220;
+}
+
+/* ---------------- legend ---------------- */
+.legend {
+  display: flex;
+  gap: 14px;
+  font-size: 11px;
+  color: var(--sub);
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.legend i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+/* ---------------- bars ---------------- */
+.bars {
+  margin-top: 6px;
+}
+
+.bars .r {
+  display: grid;
+  grid-template-columns: 130px 1fr 46px;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0;
+  font-size: 12px;
+}
+
+.bars .track {
+  background: #eef2f8;
+  border-radius: 6px;
+  height: 15px;
+  overflow: hidden;
+}
+
+.bars .fill {
+  height: 100%;
+  border-radius: 6px;
+}
+
+/* ---------------- capability cards ---------------- */
+.cap {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 11px;
+  font-size: 12px;
+  background: #fbfcfe;
+}
+
+.cap.on {
+  border-left: 3px solid var(--green);
+}
+
+.cap.off {
+  border-left: 3px solid #cfd6e0;
+  opacity: .72;
+}
+
+.cap .s {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* ---------------- notes / flow / mermaid ---------------- */
+.note {
+  font-size: 11.5px;
+  color: #9aa3b2;
+  margin-top: 8px;
+}
+
+.flow {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: #0f1729;
+  color: #d6e2ff;
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  line-height: 1.7;
+}
+
+.mermaid {
+  background: #fbfcfe;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+  overflow-x: auto;
+}
+
+/* ---------------- responsive ----------------
+   The aside is NOT display:none — a React drawer toggles .nav-drawer.open */
+@media (max-width: 1000px) {
+
+  .row2,
+  .row3 {
+    grid-template-columns: 1fr;
+  }
+
+  main {
+    padding: 16px 16px 90px;
+  }
+
+  .topbar {
+    gap: 10px;
+    padding: 9px 14px;
+  }
+
+  .topbar .burger {
+    display: inline-flex;
+  }
+
+  .nav-drawer {
+    position: fixed;
+    top: 47px;
+    left: 0;
+    z-index: 60;
+    height: calc(100vh - 47px);
+    background: var(--card);
+    border-right: 1px solid var(--line);
+    box-shadow: 0 8px 28px rgba(20, 30, 60, .18);
+    transform: translateX(-100%);
+    transition: transform .22s ease;
+  }
+
+  .nav-drawer.open {
+    transform: translateX(0);
+  }
+
+  .nav-scrim {
+    position: fixed;
+    inset: 47px 0 0 0;
+    z-index: 55;
+    background: rgba(15, 23, 41, .35);
+  }
+}
+
+@media (min-width: 1001px) {
+  .nav-scrim {
+    display: none;
+  }
+}
