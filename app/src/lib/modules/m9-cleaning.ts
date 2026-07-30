@@ -20,9 +20,16 @@ export class M9CleaningModule implements AnalysisModule {
 
   async analyze(ctx: RunContext): Promise<ModuleResult> {
     const { config } = ctx;
-    const prRecords = ctx.rawRecords.filter(
-      (r) => r.sourceType === "pr" || r.sourceType === "review",
-    );
+    /**
+     * PR/media articles only.
+     *
+     * Product reviews are deliberately excluded: they are first-party buyer
+     * text with no url/domain, so the domain-blacklist and syndication-dedup
+     * layers are meaningless on them, and running them through this funnel
+     * would both crash on the missing fields and pollute the 声量 denominator
+     * that M3/M10 compare across brands. Reviews belong to M11.
+     */
+    const prRecords = ctx.rawRecords.filter((r) => r.sourceType === "pr");
 
     if (prRecords.length === 0) {
       return notCollected(
@@ -36,17 +43,36 @@ export class M9CleaningModule implements AnalysisModule {
 
     // Group documents by the brand they are about.
     const byScope = new Map<string, Document[]>();
+    const malformed: string[] = [];
+
     for (const r of prRecords) {
-      const p = r.payload as { brandScope?: string } & Document;
+      const p = r.payload as { brandScope?: string } & Partial<Document>;
+
+      // A record missing url/domain cannot be blacklist-checked or dedup'd.
+      // Skip it and report the count rather than crashing mid-funnel — but do
+      // NOT silently drop it, since a systematic shape mismatch would otherwise
+      // look like a clean run over a smaller corpus.
+      if (!p.url || !p.domain || !p.title) {
+        malformed.push(r.id);
+        continue;
+      }
+
       const scope = p.brandScope ?? config.brand.name;
       const doc: Document = {
         id: r.id,
         url: p.url,
         domain: p.domain,
         title: p.title,
-        text: p.text,
+        text: p.text ?? "",
       };
       (byScope.get(scope) ?? byScope.set(scope, []).get(scope)!).push(doc);
+    }
+
+    if (byScope.size === 0) {
+      return notCollected(
+        this.id,
+        `PR 语料共 ${prRecords.length} 条, 但全部缺少 url/domain/title, 无法进入四层漏斗 — 采集器输出结构与 Document 契约不一致`,
+      );
     }
 
     // The semantic layer needs a real classifier. Where none is wired (sample
@@ -72,6 +98,16 @@ export class M9CleaningModule implements AnalysisModule {
 
     const metrics: MetricDraft[] = [];
     const findings: FindingDraft[] = [];
+
+    if (malformed.length > 0) {
+      findings.push({
+        moduleId: this.id,
+        title: `${malformed.length} 条语料结构不符, 未进入漏斗`,
+        statement: `这些记录缺少 url/domain/title, 无法做域名判定与转载去重, 已排除在本模块口径之外. 留存率的分母不含它们.`,
+        confidenceLabel: "estimated",
+        severity: "warn",
+      });
+    }
 
     if (!semanticAvailable) {
       findings.push({

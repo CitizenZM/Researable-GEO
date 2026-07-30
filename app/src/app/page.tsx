@@ -4,6 +4,9 @@ import {
   M2Panel,
   M3Panel,
   M4Panel,
+  M5Panel,
+  M6Panel,
+  M8Panel,
   M9Panel,
   M12Panel,
   M13Panel,
@@ -27,6 +30,14 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'm2', mid: 'M2', label: '心智词覆盖分层' },
       { id: 'm3', mid: 'M3', label: '竞品可见度对比' },
       { id: 'm4', mid: 'M4', label: '信源结构分析' },
+    ],
+  },
+  {
+    label: '投放 & 归因',
+    items: [
+      { id: 'm5', mid: 'M5', label: 'PR投放结构' },
+      { id: 'm6', mid: 'M6', label: '滞后相关归因' },
+      { id: 'm8', mid: 'M8', label: '竞品对打战役' },
     ],
   },
   {
@@ -58,6 +69,9 @@ export default async function Home() {
   const m2 = modules.get('m2');
   const m3 = modules.get('m3');
   const m4 = modules.get('m4');
+  const m5 = modules.get('m5');
+  const m6 = modules.get('m6');
+  const m8 = modules.get('m8');
   const m9 = modules.get('m9');
   const m12 = modules.get('m12');
   const m13 = modules.get('m13');
@@ -85,6 +99,14 @@ export default async function Home() {
       <M2Panel module={m2} />
       <M3Panel module={m3} />
       <M4Panel module={m4} />
+      <M5Panel module={m5} />
+      {/* Threshold comes from config so the panel's caveat matches the one the
+          IntegrityValidator applied to M6's own finding text. */}
+      <M6Panel
+        module={m6}
+        causationThreshold={config.integrity_rules.causation_r_threshold}
+      />
+      <M8Panel module={m8} brandName={config.brand.name} />
       <M9Panel module={m9} />
       <M12Panel module={m12} />
       <M13Panel module={m13} />

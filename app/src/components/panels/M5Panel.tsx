@@ -154,7 +154,7 @@ export function M5Panel({ module }: M5PanelProps) {
               }))}
               series={[{ key: 'value', name: '发稿篇数' }]}
               orientation="vertical"
-              height={Math.max(250, data.cadenceChart.length * 8 + 60)}
+              height={280}
               ariaLabel="按日期排列的每日发稿量，颜色深浅编码当日发稿量"
               dataTableToggle={{
                 columns: [
@@ -223,5 +223,3 @@ export function M5Panel({ module }: M5PanelProps) {
 }
 
 export default M5Panel;
-</content>
-</invoke>
