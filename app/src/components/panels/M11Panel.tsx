@@ -222,7 +222,9 @@ export function M11Panel({ module }: M11PanelProps) {
             rowKey={(r) => r.asin}
           />
 
-          <h4>星级分布（5★→1★）</h4>
+          {/* Bars stack 5★ first (left); Recharts renders the legend in reverse,
+              so the heading describes the bars, not the legend order. */}
+          <h4>星级分布（自左向右 5★ → 1★）</h4>
           {data.starDist.length === 0 ? (
             <EmptyState reason="评论均无有效星级，分布无分母" height={250} />
           ) : (
