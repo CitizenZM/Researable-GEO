@@ -12,6 +12,9 @@ import { M6AttributionModule } from "@/lib/modules/m6-attribution";
 import { M8CampaignModule } from "@/lib/modules/m8-campaign";
 import { M12SeoModule } from "@/lib/modules/m12-seo";
 import { M9CleaningModule } from "@/lib/modules/m9-cleaning";
+import { M10SemanticModule } from "@/lib/modules/m10-semantic";
+import { M11EcommerceModule } from "@/lib/modules/m11-ecommerce";
+import { M7KolModule } from "@/lib/modules/m7-kol";
 import { M13CommunityModule } from "@/lib/modules/m13-community";
 import { X1DiagnosisModule } from "@/lib/modules/x1-diagnosis";
 import { generatePrescriptions, type Prescription } from "@/lib/modules/x2-prescriptions";
@@ -63,7 +66,13 @@ export function buildModuleEngine(): ModuleEngine {
     .register(new M3CompetitorModule())
     .register(new M4SourcesModule())
     .register(new M13CommunityModule())
+    .register(new M7KolModule())
     .register(new M9CleaningModule())
+    // M10 declares requires=["m9"], so ModuleEngine.order() guarantees M9 runs
+    // first regardless of registration order. Registered here anyway so reading
+    // the list top-to-bottom matches execution.
+    .register(new M10SemanticModule())
+    .register(new M11EcommerceModule())
     .register(new M12SeoModule())
     .register(new M5PrModule())
     // M6/M8 must precede X1 — rule ③ reads their lag_corr_peak / bsr_delta.

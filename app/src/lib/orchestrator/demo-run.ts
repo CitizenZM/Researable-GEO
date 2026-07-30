@@ -477,6 +477,229 @@ export function generateSampleEcomRecords(
   return rows;
 }
 
+/**
+ * Sample creator roster. Deliberately head-heavy: one channel with an order of
+ * magnitude more reach than the rest, which is the shape M7's single-creator
+ * dependency finding exists to catch. A flat roster would let M7 "pass" while
+ * proving nothing about the threshold.
+ */
+const CREATOR_POOL: { creator: string; baseViews: number; videos: number }[] = [
+  { creator: "DisplayLab", baseViews: 820_000, videos: 3 },
+  { creator: "TheTVGuy", baseViews: 95_000, videos: 4 },
+  { creator: "HomeTheaterHQ", baseViews: 61_000, videos: 2 },
+  { creator: "PixelProof", baseViews: 34_000, videos: 3 },
+  { creator: "BudgetScreens", baseViews: 12_000, videos: 2 },
+];
+
+export function generateSampleYoutubeRecords(
+  config: VisibilityConfig,
+  seed = 211,
+): RawRecordRow[] {
+  const rand = rng(seed);
+  const rows: RawRecordRow[] = [];
+  let n = 0;
+
+  for (const c of CREATOR_POOL) {
+    for (let i = 0; i < c.videos; i++) {
+      // Views decay across a channel's back catalogue.
+      const views = Math.round(c.baseViews * (0.35 + rand() * 0.8) * Math.pow(0.72, i));
+      // Bigger channels cover the category broadly; the brand appears in a subset.
+      const brandMentioned = rand() < 0.55;
+      rows.push({
+        id: `sample-yt-${++n}`,
+        runId: "sample-run",
+        collector: "youtube.sample",
+        sourceType: "youtube",
+        key: c.creator,
+        payload: {
+          creator: c.creator,
+          views,
+          title: brandMentioned
+            ? `${config.brand.name} review — is it worth it? (${config.category.name})`
+            : `Best ${config.category.name} of 2026 — full shootout ${i + 1}`,
+          url: `https://youtube.com/watch?v=sample${n}`,
+          brandMentioned,
+        },
+        objectRef: null,
+        fetchedAt: new Date(`${SAMPLE_WINDOW_END}T00:00:00Z`),
+        confidenceLabel: "sample",
+      } as RawRecordRow);
+    }
+  }
+
+  return rows;
+}
+
+/**
+ * Sample community threads. Two of the configured subreddits are populated with
+ * category discussion that never names the brand — the 只谈品类不谈品牌 gap M7
+ * reports. The rest do mention it, so the finding is a subset, not a blanket.
+ */
+export function generateSampleRedditRecords(
+  config: VisibilityConfig,
+  seed = 233,
+): RawRecordRow[] {
+  const rand = rng(seed);
+  const rows: RawRecordRow[] = [];
+  let n = 0;
+
+  const subs = config.channels.communities
+    .filter((c) => c.startsWith("r/"))
+    .slice(0, 4);
+
+  for (const [idx, sub] of subs.entries()) {
+    const threads = 4 + Math.floor(rand() * 5);
+    // The last two subreddits are brand-silent by construction.
+    const brandSilent = idx >= subs.length - 2;
+
+    for (let i = 0; i < threads; i++) {
+      const brandMentioned = brandSilent ? false : rand() < 0.6;
+      rows.push({
+        id: `sample-reddit-${++n}`,
+        runId: "sample-run",
+        collector: "reddit.sample",
+        sourceType: "reddit",
+        key: sub,
+        payload: {
+          subreddit: sub,
+          title: brandMentioned
+            ? `Anyone running a ${config.brand.name} set? Thoughts after 3 months`
+            : `Help me pick a ${config.category.name} for a bright room — budget $1200`,
+          url: `https://reddit.com/${sub}/comments/sample${n}`,
+          brandMentioned,
+          comments: 3 + Math.floor(rand() * 40),
+        },
+        objectRef: null,
+        fetchedAt: new Date(`${SAMPLE_WINDOW_END}T00:00:00Z`),
+        confidenceLabel: "sample",
+      } as RawRecordRow);
+    }
+  }
+
+  return rows;
+}
+
+/**
+ * Sample review corpus.
+ *
+ * Distribution is modelled on what real marketplace reviews look like: heavily
+ * J-shaped — a large 5-star mass, a thinner 4-star band, very few 3s, and a small
+ * but *verbose* 1–2 star tail. That last property matters: the low tail carries
+ * the specific, keyword-rich complaint text, so a VOC pass over a realistically
+ * shaped corpus surfaces real themes. A uniform 1–5 distribution would both
+ * misrepresent the shelf and hand VOC an artificially even topic split.
+ */
+const STAR_WEIGHTS: { stars: number; weight: number }[] = [
+  { stars: 5, weight: 0.52 },
+  { stars: 4, weight: 0.22 },
+  { stars: 3, weight: 0.09 },
+  { stars: 2, weight: 0.07 },
+  { stars: 1, weight: 0.10 },
+];
+
+/** Terse praise — high-star reviews are short and non-specific in practice. */
+const PRAISE_TEXTS = [
+  "Great picture, exactly what I wanted. Setup was easy.",
+  "Colors are vibrant and the brightness is excellent in my living room.",
+  "Love it. Sound is decent and the remote is simple.",
+  "Excellent value for the price. Sharp and bright.",
+  "Beautiful screen, smooth motion for sports.",
+];
+
+/** Detailed complaints — the long tail is where the diagnostic signal lives. */
+const COMPLAINT_TEXTS = [
+  "The motion blur during fast sports is terrible and input lag makes gaming unplayable at 120hz.",
+  "Glare is awful — any sunlight and the reflection washes out the picture completely.",
+  "The software is incredibly slow, apps crash and the remote lags behind every press.",
+  "Panel arrived cracked, packaging was damaged. The stand assembly is flimsy too.",
+  "Died after four months. Warranty support was useless and the return process was a nightmare.",
+  "Brightness is much dimmer than advertised and contrast looks washed out in a dark room.",
+  "Speakers are tinny, volume is weak, had to buy a soundbar immediately. Not worth the price.",
+];
+
+const MIXED_TEXTS = [
+  "Picture is fine but the sound is weak for the money.",
+  "Good value overall, though the menu interface is slow.",
+  "Decent brightness, some glare in the afternoon.",
+];
+
+export function generateSampleReviewRecords(
+  config: VisibilityConfig,
+  seed = 257,
+): RawRecordRow[] {
+  const rand = rng(seed);
+  const rows: RawRecordRow[] = [];
+  let n = 0;
+
+  const pickStars = (): number => {
+    const roll = rand();
+    let acc = 0;
+    for (const s of STAR_WEIGHTS) {
+      acc += s.weight;
+      if (roll < acc) return s.stars;
+    }
+    return 5;
+  };
+
+  const targets: { asin: string; brandScope: string; reviews: number; ratingShift: number }[] = [
+    // Brand SKUs that actually carry an ASIN in config.
+    ...config.brand.product_skus
+      .filter((s) => s.asin)
+      .slice(0, 3)
+      .map((s, i) => ({
+        asin: s.asin as string,
+        brandScope: config.brand.name,
+        reviews: 40 - i * 8,
+        // The entry SKU runs weaker, so M11's sub-4.0 finding has a real target.
+        ratingShift: i === 2 ? -1 : 0,
+      })),
+    // Two competitor ASINs so the battlecard has a nearest neighbour to pick.
+    ...config.competitors.slice(0, 2).map((c, i) => ({
+      asin: `SAMPLE-${c.name.toUpperCase()}-A${i + 1}`,
+      brandScope: c.name,
+      reviews: 35 + i * 10,
+      ratingShift: i === 0 ? 0 : -1,
+    })),
+  ];
+
+  for (const t of targets) {
+    for (let i = 0; i < t.reviews; i++) {
+      // ratingShift nudges a share of reviews down a band, which is how a weaker
+      // listing actually differs — a fatter low tail, not a uniformly lower score.
+      const raw = pickStars();
+      const stars = t.ratingShift < 0 && rand() < 0.3 ? Math.max(1, raw - 2) : raw;
+
+      const text =
+        stars <= 2
+          ? COMPLAINT_TEXTS[Math.floor(rand() * COMPLAINT_TEXTS.length)]
+          : stars === 3
+            ? MIXED_TEXTS[Math.floor(rand() * MIXED_TEXTS.length)]
+            : PRAISE_TEXTS[Math.floor(rand() * PRAISE_TEXTS.length)];
+
+      rows.push({
+        id: `sample-review-${++n}`,
+        runId: "sample-run",
+        collector: "review.sample",
+        sourceType: "review",
+        key: t.asin,
+        payload: {
+          asin: t.asin,
+          brandScope: t.brandScope,
+          stars,
+          text,
+          // Marketplace corpora are mostly-but-not-entirely verified purchases.
+          verified: rand() < 0.85,
+        },
+        objectRef: null,
+        fetchedAt: new Date(`${SAMPLE_WINDOW_END}T00:00:00Z`),
+        confidenceLabel: "sample",
+      } as RawRecordRow);
+    }
+  }
+
+  return rows;
+}
+
 export interface SampleRun {
   runId: string;
   config: VisibilityConfig;
@@ -501,6 +724,9 @@ export async function getSampleRun(): Promise<SampleRun> {
     ...prRecords,
     ...generateSampleTrendRecords(config, 131, prRecords),
     ...generateSampleEcomRecords(config),
+    ...generateSampleYoutubeRecords(config),
+    ...generateSampleRedditRecords(config),
+    ...generateSampleReviewRecords(config),
   ];
   const integrity = new IntegrityValidator(config);
   const engine = buildModuleEngine();
@@ -509,7 +735,10 @@ export async function getSampleRun(): Promise<SampleRun> {
     runId: "sample-run",
     config,
     rawRecords,
-    // No module in this build calls the LLM during analysis; collection does.
+    // Deliberately empty. M9's semantic layer, M10's adjective extraction and
+    // M11's VOC clustering all probe for their method and degrade to a documented
+    // heuristic when absent — the sample run exercises exactly that path, so the
+    // dashboard shows honestly-labelled fallback output rather than needing a key.
     llm: {} as LLMClient,
     integrity,
   });
