@@ -6,8 +6,11 @@ import {
   M4Panel,
   M5Panel,
   M6Panel,
+  M7Panel,
   M8Panel,
   M9Panel,
+  M10Panel,
+  M11Panel,
   M12Panel,
   M13Panel,
   M14Panel,
@@ -38,11 +41,16 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'm5', mid: 'M5', label: 'PR投放结构' },
       { id: 'm6', mid: 'M6', label: '滞后相关归因' },
       { id: 'm8', mid: 'M8', label: '竞品对打战役' },
+      { id: 'm7', mid: 'M7', label: '达人与社区腿' },
     ],
   },
   {
     label: '语义 & 电商',
-    items: [{ id: 'm9', mid: 'M9', label: '竞品数据清洗' }],
+    items: [
+      { id: 'm9', mid: 'M9', label: '竞品数据清洗' },
+      { id: 'm10', mid: 'M10', label: '语义战场' },
+      { id: 'm11', mid: 'M11', label: '电商实测+VOC' },
+    ],
   },
   {
     label: '搜索 & 社区',
@@ -71,8 +79,11 @@ export default async function Home() {
   const m4 = modules.get('m4');
   const m5 = modules.get('m5');
   const m6 = modules.get('m6');
+  const m7 = modules.get('m7');
   const m8 = modules.get('m8');
   const m9 = modules.get('m9');
+  const m10 = modules.get('m10');
+  const m11 = modules.get('m11');
   const m12 = modules.get('m12');
   const m13 = modules.get('m13');
   const x1 = modules.get('x1');
@@ -107,7 +118,12 @@ export default async function Home() {
         causationThreshold={config.integrity_rules.causation_r_threshold}
       />
       <M8Panel module={m8} brandName={config.brand.name} />
+      {/* Panel order mirrors NAV_GROUPS so AppShell's scroll-spy highlight
+          tracks document order. */}
+      <M7Panel module={m7} />
       <M9Panel module={m9} />
+      <M10Panel module={m10} />
+      <M11Panel module={m11} />
       <M12Panel module={m12} />
       <M13Panel module={m13} />
       <X1Panel module={x1} />

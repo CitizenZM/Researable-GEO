@@ -8,9 +8,10 @@ export interface CrossPageLink {
   label: string;
 }
 
-/** The three top-level routes of the app. */
+/** The top-level routes of the app. */
 export const CROSS_PAGE_LINKS: CrossPageLink[] = [
   { href: '/', label: '报告' },
+  { href: '/trends', label: '趋势' },
   { href: '/configs', label: '配置' },
   { href: '/configs/new', label: '新建配置' },
 ];
