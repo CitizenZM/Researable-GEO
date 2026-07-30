@@ -37,24 +37,25 @@ pnpm build        # 生产构建
 
 ## 已实现 / 未实现
 
-**已实现（9 / 15 模块）**
-- L1 配置层：`config.schema.json` 的 Zod 移植 + 完整性校验
-- L2 采集层：`BaseCollector` / `CollectorRegistry` / 礼貌节流 / 重试退避；AI 引擎采集器、SERP 采集器
+**已实现（15 / 15 模块）**
+- L1 配置层：Zod schema + 完整性校验 + 6 步配置向导
+- L2 采集层：`BaseCollector` / `CollectorRegistry` / 礼貌节流 / 重试退避；AI 引擎、SERP 采集器
 - L3 清洗层：**四层管道**（唯一 URL → 品类词硬匹配 → 域名黑名单 → 语义判定 → 转载去重）+ 逐层剔除日志与可追溯理由
-- L4 分析层：**M1** GEO 可见度、**M2** 心智词分层、**M3** 竞品对比、**M4** 信源结构、**M9** 竞品清洗、**M12** SEO/ICE、**M13** 社区视频
-- 综合层：**X1** 三条收敛诊断、**X2** 处方生成 + 跨模块合并 + CSV 导出
+- L4 分析层：**全部 13 个模块** M1–M13
+- 综合层：**X1** 三条收敛诊断（全部收敛，无「数据不足」）、**X2** 处方生成 + 跨模块合并
 - 诚信校验器：6 个强制落点（NFR-2）
-- L5 呈现：Dashboard 11 个面板 + 21 个 UI 组件 + 4 个图表封装
-- API：`POST /api/runs`、`GET /api/runs/sample`、`GET /api/lineage`、`POST /api/configs/validate`
+- 持久化：Supabase Postgres（`visibility_os` 独立 schema，RLS 默认拒绝）
+- 导出：HTML / Markdown / CSV，含可信度标签与「数据覆盖说明」
+- 调度：Vercel Cron 周期运行 + 跨 Run 趋势 + 环比告警（>10ppt）
+- L5 呈现：Dashboard 17 个面板 + 21 个 UI 组件 + 图表封装
 
-**未实现**（`M14 能力全景` 面板中自动标记为 🔒，该面板从运行时模块注册表推导，不会与实现漂移）
-- M5 PR 投放结构、M6 滞后归因、M7 达人社区、M8 战役闭环、M10 语义战场、M11 电商 VOC
-- 数据持久化（Drizzle schema 已建，运行时尚未接入 Postgres）
-- PDF / PPTX 导出（目前仅 HTML + CSV）
-- 周期调度与跨 Run 趋势
+**未实现 / 已知限制**
+- 真实 PDF/PPTX：serverless 无浏览器运行时，`format=pdf` 返回打印优化 HTML 并在响应头声明，不伪造 `.pdf`
+- 付费采集源（DataForSEO / Apify）：接口已就绪（NFR-3），未接实现
+- SERP 与部分 VOC 为 LLM 近似或词典回退，相应指标标注 `estimated` 而非 `measured`
+- 多租户：数据模型以 `run_id` 隔离，但无租户边界与鉴权
 
-X1 诊断在数据缺失时会**显式声明哪些模块未采集**，而不是把不完整的判断当成完整结论。
-例如样例运行中，诊断②（SEO ∩ GEO）在 M12 接入前显示「数据不足」，接入后才给出收敛结论。
+X1 诊断在数据缺失时**显式声明哪些模块未采集**，而不是把不完整的判断当成完整结论。
 
 ---
 
