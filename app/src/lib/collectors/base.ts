@@ -14,6 +14,7 @@ export type SourceType =
   | "review"
   | "trend"
   | "pr"
+  | "ecom"
   | "reddit"
   | "youtube";
 

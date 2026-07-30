@@ -24,6 +24,23 @@ export interface RelevanceVerdict {
   reason: string;
 }
 
+/** One VOC theme recovered from a review corpus (M11). */
+export interface TopicCluster {
+  /** Short human-readable theme label, e.g. "运动拖影". */
+  topic: string;
+  /** Ids of the input documents assigned to this theme. */
+  memberIds: string[];
+  /** Whether the theme reads as praise, complaint, or neither. */
+  polarity: "pos" | "neu" | "neg";
+}
+
+/** One evaluative adjective recovered from a corpus (M10). */
+export interface AdjectiveHit {
+  adjective: string;
+  count: number;
+  polarity: "pos" | "neu" | "neg";
+}
+
 export interface LLMClient {
   /** L4 M1: annotate a raw AI answer against the subject brand. */
   annotateAnswer(input: {
@@ -51,6 +68,32 @@ export interface LLMClient {
     category: string;
     brandName: string;
   }): Promise<{ domains: string[]; paa: string[]; features: string[] }>;
+
+  /**
+   * L4 M11 VOC: group free-text reviews into recurring themes.
+   *
+   * Optional on the interface on purpose. A run without a real provider (sample
+   * run, offline analysis) has no clusterer, and M11 must degrade to its
+   * documented keyword-bucket heuristic and relabel the affected metrics
+   * `estimated` — not fail, and not present a heuristic as a model output.
+   * Callers therefore guard with `typeof llm?.clusterTopics === "function"`.
+   */
+  clusterTopics?(input: {
+    docs: { id: string; text: string }[];
+    subject: string;
+    maxTopics?: number;
+  }): Promise<TopicCluster[]>;
+
+  /**
+   * L4 M10: extract the evaluative adjectives a corpus actually uses about a
+   * subject. Optional for the same reason as `clusterTopics` — M10 falls back to
+   * a documented adjective lexicon and says which path ran.
+   */
+  extractAdjectives?(input: {
+    texts: string[];
+    subject: string;
+    maxAdjectives?: number;
+  }): Promise<AdjectiveHit[]>;
 }
 
 function extractJson(text: string): unknown {
@@ -227,6 +270,96 @@ Return JSON:
       paa: Array.isArray(raw.paa) ? raw.paa.filter(Boolean).slice(0, 6) : [],
       features: Array.isArray(raw.features) ? raw.features.filter(Boolean) : [],
     };
+  }
+
+  async clusterTopics(input: {
+    docs: { id: string; text: string }[];
+    subject: string;
+    maxTopics?: number;
+  }): Promise<TopicCluster[]> {
+    const maxTopics = input.maxTopics ?? 8;
+    const system = [
+      "You group customer reviews into recurring themes (voice-of-customer clustering).",
+      "A theme must be grounded in what the reviews actually say — never invent a theme to fill a slot.",
+      "Assign each review to at most one theme; leave a review unassigned rather than forcing a poor fit.",
+      "Respond with a single JSON object and no other prose.",
+    ].join(" ");
+
+    const corpus = input.docs
+      .map((d) => `[${d.id}] ${d.text.replace(/\s+/g, " ").slice(0, 400)}`)
+      .join("\n");
+
+    const user = `SUBJECT: ${input.subject}
+MAX THEMES: ${maxTopics}
+
+REVIEWS (each prefixed by its id):
+"""
+${corpus.slice(0, 40000)}
+"""
+
+Return JSON:
+{
+  "topics": [
+    {
+      "topic": string,          // short theme label, <= 6 words
+      "memberIds": string[],    // ids of reviews in this theme, from the list above
+      "polarity": "pos"|"neu"|"neg"
+    }
+  ]
+}`;
+
+    const raw = await this.json<{ topics: TopicCluster[] }>(system, user, 2500);
+    const validIds = new Set(input.docs.map((d) => d.id));
+
+    return (Array.isArray(raw.topics) ? raw.topics : [])
+      .map((t) => ({
+        topic: String(t.topic ?? "").trim(),
+        // Drop hallucinated ids so a topic share can never exceed the corpus.
+        memberIds: Array.isArray(t.memberIds) ? t.memberIds.filter((id) => validIds.has(id)) : [],
+        polarity: t.polarity === "pos" || t.polarity === "neg" ? t.polarity : ("neu" as const),
+      }))
+      .filter((t) => t.topic.length > 0 && t.memberIds.length > 0)
+      .slice(0, maxTopics);
+  }
+
+  async extractAdjectives(input: {
+    texts: string[];
+    subject: string;
+    maxAdjectives?: number;
+  }): Promise<AdjectiveHit[]> {
+    const maxAdjectives = input.maxAdjectives ?? 20;
+    const system = [
+      "You extract the evaluative adjectives a corpus actually uses about a subject.",
+      "Count only adjectives that literally appear in the text. Do not paraphrase or add synonyms.",
+      "Respond with a single JSON object and no other prose.",
+    ].join(" ");
+
+    const user = `SUBJECT: ${input.subject}
+MAX ADJECTIVES: ${maxAdjectives}
+
+CORPUS:
+"""
+${input.texts.join("\n").slice(0, 40000)}
+"""
+
+Return JSON:
+{
+  "adjectives": [
+    { "adjective": string, "count": number, "polarity": "pos"|"neu"|"neg" }
+  ]
+}`;
+
+    const raw = await this.json<{ adjectives: AdjectiveHit[] }>(system, user, 1500);
+
+    return (Array.isArray(raw.adjectives) ? raw.adjectives : [])
+      .map((a) => ({
+        adjective: String(a.adjective ?? "").toLowerCase().trim(),
+        count: typeof a.count === "number" && a.count > 0 ? Math.round(a.count) : 0,
+        polarity: a.polarity === "pos" || a.polarity === "neg" ? a.polarity : ("neu" as const),
+      }))
+      .filter((a) => a.adjective.length > 0 && a.count > 0)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, maxAdjectives);
   }
 }
 

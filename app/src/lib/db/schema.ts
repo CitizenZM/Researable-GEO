@@ -1,5 +1,5 @@
 import {
-  pgTable,
+  pgSchema,
   uuid,
   text,
   integer,
@@ -9,6 +9,17 @@ import {
   timestamp,
   index,
 } from "drizzle-orm/pg-core";
+
+/**
+ * Visibility·OS owns its own Postgres schema.
+ *
+ * The database is shared with another project, so living in `public` would risk
+ * table-name collisions (`config`, `run`, `metric` are all plausible names
+ * elsewhere). A dedicated schema makes the boundary explicit and lets RLS be
+ * revoked wholesale for anon/authenticated roles.
+ */
+export const visibilityOs = pgSchema("visibility_os");
+const pgTable = visibilityOs.table;
 
 /**
  * Data model — port of 02_System_Design §4.

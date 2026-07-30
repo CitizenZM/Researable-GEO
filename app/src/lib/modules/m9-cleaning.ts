@@ -194,10 +194,19 @@ export class M9CleaningModule implements AnalysisModule {
             })),
           ),
         ),
+        // M10 consumes this. It carries the surviving documents themselves, not
+        // just their count, because 同口径 is the whole point: M10 must read the
+        // corpus that passed *this* funnel, never re-derive one from rawRecords.
         cleanResults: results.map((r) => ({
           brandScope: r.brandScope,
           corpusSize: r.corpus.length,
           retentionRate: r.retentionRate,
+          corpus: r.corpus.map((d) => ({
+            id: d.id,
+            domain: d.domain,
+            title: d.title,
+            text: d.text,
+          })),
         })),
       },
     };

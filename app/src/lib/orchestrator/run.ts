@@ -7,6 +7,9 @@ import { M1GeoModule } from "@/lib/modules/m1-geo";
 import { M2MindwordModule } from "@/lib/modules/m2-mindword";
 import { M3CompetitorModule } from "@/lib/modules/m3-competitor";
 import { M4SourcesModule } from "@/lib/modules/m4-sources";
+import { M5PrModule } from "@/lib/modules/m5-pr";
+import { M6AttributionModule } from "@/lib/modules/m6-attribution";
+import { M8CampaignModule } from "@/lib/modules/m8-campaign";
 import { M12SeoModule } from "@/lib/modules/m12-seo";
 import { M9CleaningModule } from "@/lib/modules/m9-cleaning";
 import { M13CommunityModule } from "@/lib/modules/m13-community";
@@ -62,6 +65,12 @@ export function buildModuleEngine(): ModuleEngine {
     .register(new M13CommunityModule())
     .register(new M9CleaningModule())
     .register(new M12SeoModule())
+    .register(new M5PrModule())
+    // M6/M8 must precede X1 — rule ③ reads their lag_corr_peak / bsr_delta.
+    // ModuleEngine.order() only sorts by module-id dependencies, and these two
+    // declare source_types, so registration order is what guarantees it.
+    .register(new M6AttributionModule())
+    .register(new M8CampaignModule())
     .register(new X1DiagnosisModule());
 }
 
