@@ -335,9 +335,11 @@ export class M8CampaignModule implements AnalysisModule {
         qualifier: `${heatDays.length}日搜索·${byScope.size}主体BSR`,
         kpis: [
           {
-            label: "搜索热度提升",
+            label: "品类搜索热度提升",
             value: searchLift == null ? "未采集" : `${searchLift.toFixed(2)}×`,
-            sub: "后半段 / 前半段",
+            // Says whose demand this is: the tracked terms are category-level,
+            // so this is the shared battlefield, not the brand's own lift.
+            sub: "品类词后半段 / 前半段",
             accent: "br",
           },
           {

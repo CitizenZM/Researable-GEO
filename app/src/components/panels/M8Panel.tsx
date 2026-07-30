@@ -55,7 +55,10 @@ const CLOSURE_COLUMNS: DataTableColumn<ClosureRow>[] = [
   },
   {
     key: 'searchLift',
-    label: '搜索热度提升',
+    // Labelled 品类级 because this figure is NOT per-brand: the trend source
+    // tracks shared category terms, so every row carries the same value. An
+    // unqualified per-row number would read as brand-specific demand lift.
+    label: '搜索热度提升（品类级·全行共用）',
     align: 'right',
     render: (r) => (r.searchLift == null ? '未采集' : `${r.searchLift.toFixed(2)}×`),
   },

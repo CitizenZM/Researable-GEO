@@ -246,6 +246,42 @@ function samplePublishDay(rand: () => number): number {
 }
 
 /**
+ * Evaluative clauses for the sample PR bodies, split by who is holding the pen.
+ *
+ * These exist so M10's word-frequency and sentiment layers have real vocabulary
+ * to count. Each pool uses distinct terms as well as distinct polarity, so the
+ * 用词缺口 finding ("competitors own terms we never use") has genuine signal
+ * rather than only brand names differing.
+ */
+const BRAND_PR_CLAUSES = [
+  "The flagship panel is stunning, with accurate color and a bright, vibrant image.",
+  "Reviewers called the picture excellent and praised its premium build.",
+  "It delivers smooth motion and crisp detail, a solid step forward for the lineup.",
+  "The matte coating is impressive, keeping contrast strong and reliable in daylight.",
+];
+
+const EDITORIAL_POSITIVE_CLAUSES = [
+  "Our testing found the brightness outstanding and the local dimming accurate.",
+  "It is a great value at this price, with vibrant color and sharp upscaling.",
+  "Motion handling is smooth and the immersive sound is surprisingly strong.",
+  "Calibration was excellent out of the box, and the interface feels fast.",
+];
+
+const NEUTRAL_CLAUSES = [
+  "The model ships in 55, 65 and 75 inch sizes with HDMI 2.1 on two ports.",
+  "Panel specifications list 144Hz refresh and Dolby Vision support.",
+  "Availability begins this quarter through major retail channels.",
+  "The set measures 1,152 dimming zones according to the spec sheet.",
+];
+
+const EDITORIAL_NEGATIVE_CLAUSES = [
+  "Off-axis viewing looked washed out and shadow detail was disappointing.",
+  "The interface is slow and buggy, and the remote feels flimsy and cheap.",
+  "Peak brightness measured dimmer than claimed, a poor result for the price.",
+  "We saw noticeable blurry judder in fast motion, and the audio is weak and noisy.",
+];
+
+/**
  * Sample PR/media corpus, deliberately noisy so the L3 funnel has something to
  * remove: syndicated reprints, deal-aggregator posts, and off-category articles
  * — the three noise classes that inflate raw competitor 声量 in practice.
@@ -307,6 +343,39 @@ export function generateSamplePrRecords(
           ? skuPool[Math.floor(dateRand() * skuPool.length)]
           : null;
 
+      // An evaluative clause, so M10's semantic layer has real vocabulary to
+      // count. Without it every article is lexically identical boilerplate and
+      // M10 honestly reports 0% positive / 0% negative for every brand — correct,
+      // but it renders the whole semantic panel vacuous.
+      //
+      // Drawn from `dateRand`, NOT `rand`: adding draws to `rand` would shift
+      // every subsequent noise/syndication decision and silently change the
+      // corpus M9's tests are pinned to.
+      //
+      // The brand's own copy skews positive (it is self-published PR) while the
+      // competitor corpus carries a mix including criticism (it is third-party
+      // media). That asymmetry is exactly what M10's corpusTypes disclaimer
+      // exists to caveat, so the sample must actually exhibit it.
+      const isBrandScope = scope.name === config.brand.name;
+      const toneRoll = dateRand();
+      const clause = isNoise
+        ? null
+        : isBrandScope
+          ? // Self-authored: praise, occasionally neutral, never self-critical.
+            toneRoll < 0.75
+            ? BRAND_PR_CLAUSES[Math.floor(dateRand() * BRAND_PR_CLAUSES.length)]
+            : NEUTRAL_CLAUSES[Math.floor(dateRand() * NEUTRAL_CLAUSES.length)]
+          : // Third-party: praise, neutral spec talk, and genuine criticism.
+            toneRoll < 0.45
+            ? EDITORIAL_POSITIVE_CLAUSES[
+                Math.floor(dateRand() * EDITORIAL_POSITIVE_CLAUSES.length)
+              ]
+            : toneRoll < 0.72
+              ? NEUTRAL_CLAUSES[Math.floor(dateRand() * NEUTRAL_CLAUSES.length)]
+              : EDITORIAL_NEGATIVE_CLAUSES[
+                  Math.floor(dateRand() * EDITORIAL_NEGATIVE_CLAUSES.length)
+                ];
+
       rows.push({
         id: `sample-pr-${++n}`,
         runId: "sample-run",
@@ -325,7 +394,7 @@ export function generateSamplePrRecords(
               : title,
           text: isNoise
             ? `Save on electronics today. Coupon codes and deals roundup.`
-            : `${scope.name} expands its ${config.category.name} range with new models.`,
+            : `${scope.name} expands its ${config.category.name} range with new models. ${clause}`,
         },
         objectRef: null,
         fetchedAt: new Date("2026-07-28T00:00:00Z"),
