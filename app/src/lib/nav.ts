@@ -137,6 +137,29 @@ export const PAGES: Record<string, PageSpec> = {
   },
 };
 
+/**
+ * Human-readable module names, for surfaces that list modules generically
+ * (coverage strips, run summaries) rather than rendering a specific panel.
+ * X1/X2 are cross-module and have no owning analytics page.
+ */
+export const MODULE_TITLES: Record<string, string> = {
+  m1: 'GEO / AI 可见度',
+  m2: '心智词覆盖分层',
+  m3: '竞品可见度对比',
+  m4: '信源结构分析',
+  m5: 'PR 投放量与结构',
+  m6: '滞后相关归因',
+  m7: '达人与社区腿',
+  m8: '竞品对打战役',
+  m9: '竞品数据清洗',
+  m10: '语义战场分析',
+  m11: '电商实测 + VOC',
+  m12: 'SEO 关键词战场',
+  m13: '社区 & 视频 surface',
+  x1: '跨模块诊断引擎',
+  x2: '处方生成器',
+};
+
 /** Which page owns a given module — used to build drill-down links. */
 export function pageForModule(moduleId: string): { href: string; tab: string } | null {
   for (const spec of Object.values(PAGES)) {

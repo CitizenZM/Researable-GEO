@@ -17,10 +17,10 @@ export default async function RunPage({ params }: PageProps) {
 
   if (id !== 'sample') {
     return (
-      <>
-        <SiteNav />
-        <div className="layout">
-          <main>
+      <SiteNav
+        title={`Run ${id}`}
+        subtitle="Run 结果尚未持久化，因此除内置样例外的任何 Run ID 都无法回看。"
+      >
             <section className="sec">
               <div className="sechd">
                 <span className="mid">RUN</span>
@@ -43,9 +43,7 @@ export default async function RunPage({ params }: PageProps) {
                 会实时执行并直接返回结果，不落库。
               </Note>
             </section>
-          </main>
-        </div>
-      </>
+      </SiteNav>
     );
   }
 
@@ -55,10 +53,11 @@ export default async function RunPage({ params }: PageProps) {
   const notCollected = moduleEntries.filter(([, r]) => r.notCollected);
 
   return (
-    <>
-      <SiteNav trailing="样例数据 SAMPLE" />
-      <div className="layout">
-        <main>
+    <SiteNav
+      trailing="样例数据 SAMPLE"
+      title={`Run ${run.runId}`}
+      subtitle={`${run.config.brand.name} · ${run.config.category.name} / ${run.config.category.market} —— 模块执行情况与未采集说明。`}
+    >
           <section className="sec">
             <div className="sechd">
               <span className="mid">RUN</span>
@@ -155,8 +154,6 @@ export default async function RunPage({ params }: PageProps) {
               <Note>未采集的模块不会补 0，也不会给出结论——缺失就是缺失。</Note>
             </section>
           ) : null}
-        </main>
-      </div>
-    </>
+    </SiteNav>
   );
 }

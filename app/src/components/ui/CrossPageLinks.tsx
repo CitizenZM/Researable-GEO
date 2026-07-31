@@ -3,22 +3,15 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-export interface CrossPageLink {
-  href: string;
-  label: string;
-}
+import { CROSS_PAGE_LINKS, type CrossPageLink } from './routes';
 
-/** The top-level routes of the app. */
-export const CROSS_PAGE_LINKS: CrossPageLink[] = [
-  { href: '/', label: '报告' },
-  { href: '/trends', label: '趋势' },
-  { href: '/configs', label: '配置' },
-  { href: '/configs/new', label: '新建配置' },
-];
+export { CROSS_PAGE_LINKS };
+export type { CrossPageLink };
 
 /**
- * Route links rendered inside the dark `.topbar`. Shared by AppShell (report
- * page) and SiteNav (config/run pages) so both headers agree.
+ * Inline route links. Since the redesign the primary route nav lives in the
+ * AppShell sidebar (which consumes `CROSS_PAGE_LINKS` directly); this remains
+ * for any inline/secondary placement that needs the same list.
  */
 export function CrossPageLinks() {
   const pathname = usePathname();
@@ -34,12 +27,15 @@ export function CrossPageLinks() {
             href={link.href}
             aria-current={active ? 'page' : undefined}
             className="chip"
-            style={{
-              textDecoration: 'none',
-              background: active ? 'var(--blue)' : undefined,
-              color: active ? '#fff' : undefined,
-              borderColor: active ? 'var(--blue)' : undefined,
-            }}
+            style={
+              active
+                ? {
+                    background: 'var(--surface-active)',
+                    color: 'var(--ink)',
+                    borderColor: 'var(--border-strong)',
+                  }
+                : undefined
+            }
           >
             {link.label}
           </Link>

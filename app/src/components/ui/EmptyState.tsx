@@ -22,24 +22,12 @@ export function EmptyState({
   return (
     <div
       role="status"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 6,
-        minHeight: height ?? 120,
-        border: '1px dashed #e6e9f0',
-        borderRadius: 11,
-        background: '#fbfcfe',
-        padding: '18px 16px',
-        textAlign: 'center',
-      }}
+      className="empty-state"
+      style={height ? { minHeight: height } : undefined}
     >
-      <div style={{ fontWeight: 700, fontSize: 13, color: '#616a79' }}>
-        {title}
-      </div>
-      <div style={{ fontSize: 11.5, color: '#9aa3b2' }}>{reason}</div>
+      <div className="es-art" aria-hidden="true" />
+      <div className="es-title">{title}</div>
+      <div className="es-body">{reason}</div>
       {cta}
     </div>
   );

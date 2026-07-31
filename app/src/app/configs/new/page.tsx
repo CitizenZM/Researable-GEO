@@ -157,10 +157,10 @@ export default function NewConfigPage() {
     .filter((n) => n.length > 0);
 
   return (
-    <>
-      <SiteNav />
-      <div className="layout">
-        <main>
+    <SiteNav
+      title="新建配置"
+      subtitle="填写一次 Run 的全部输入。表单内容只存在于浏览器内存，不会落库。"
+    >
           <section className="sec">
             <div className="sechd">
               <span className="mid">L1</span>
@@ -369,9 +369,7 @@ export default function NewConfigPage() {
               <Note>这是即将提交给 /api/runs 的对象，展开可逐字段核对。</Note>
             )}
           </section>
-        </main>
-      </div>
-    </>
+    </SiteNav>
   );
 }
 

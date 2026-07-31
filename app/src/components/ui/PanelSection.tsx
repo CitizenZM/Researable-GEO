@@ -11,6 +11,15 @@ export interface PanelSectionProps {
   subtitle?: ReactNode;
   /** Override the anchor id when it differs from the module chip text. */
   anchorId?: string;
+  /**
+   * Drop the panel's own title row.
+   *
+   * Since the report was split into routes, the page header already states the
+   * title and subtitle — repeating them inside the first panel produced a
+   * visible double heading. The confidence label is NOT dropped with it: it
+   * moves to a right-aligned caption so provenance survives the collapse.
+   */
+  bare?: boolean;
   children?: ReactNode;
 }
 
@@ -21,8 +30,20 @@ export function PanelSection({
   qualifier,
   subtitle,
   anchorId,
+  bare,
   children,
 }: PanelSectionProps) {
+  if (bare) {
+    return (
+      <section className="sec sec-bare" id={anchorId ?? moduleId.toLowerCase()}>
+        <div className="sec-bare-meta">
+          <ConfidenceBadge level={confidence} qualifier={qualifier} />
+        </div>
+        {children}
+      </section>
+    );
+  }
+
   return (
     <section className="sec" id={anchorId ?? moduleId.toLowerCase()}>
       <div className="sechd">

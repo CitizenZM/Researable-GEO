@@ -31,6 +31,8 @@ const GEO_COMPONENTS = [
 ] as const;
 
 export interface OverviewPanelProps {
+  /** Suppress the panel's own title row when the page header already states it. */
+  bare?: boolean;
   config: VisibilityConfig;
   m1: ModuleResult | undefined;
   m2: ModuleResult | undefined;
@@ -38,7 +40,7 @@ export interface OverviewPanelProps {
   x1: ModuleResult | undefined;
 }
 
-export function OverviewPanel({ config, m1, m2, m3, x1 }: OverviewPanelProps) {
+export function OverviewPanel({ config, m1, m2, m3, x1, bare }: OverviewPanelProps) {
   const d1 = panelData<M1Data>(m1);
   const d2 = panelData<M2Data>(m2);
   const d3 = panelData<M3Data>(m3);
@@ -75,6 +77,7 @@ export function OverviewPanel({ config, m1, m2, m3, x1 }: OverviewPanelProps) {
   return (
     <PanelSection
       moduleId="OVER"
+      bare={bare}
       anchorId="overview"
       title="总览 Overview"
       confidence={confidence}

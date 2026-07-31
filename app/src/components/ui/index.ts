@@ -1,7 +1,12 @@
 /** Visibility·OS UI component library — presentational only, no data fetching. */
 
 export { AppShell } from './AppShell';
-export type { AppShellProps, NavGroup, NavItem } from './AppShell';
+export type {
+  AppShellProps,
+  NavGroup,
+  NavSection,
+  NavItem,
+} from './AppShell';
 
 export { PanelSection } from './PanelSection';
 export type { PanelSectionProps } from './PanelSection';
@@ -47,6 +52,8 @@ export type { NoteProps } from './Note';
 export { SiteNav } from './SiteNav';
 export type { SiteNavProps, SiteNavLink } from './SiteNav';
 export { CrossPageLinks } from './CrossPageLinks';
+export { CROSS_PAGE_LINKS } from './routes';
+export type { CrossPageLink } from './routes';
 
 // Charts re-exported for a single import surface.
 export { ChartFrame } from '../charts/ChartFrame';

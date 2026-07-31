@@ -32,14 +32,8 @@ export function Skeleton({
       {Array.from({ length: lines }, (_, i) => (
         <div
           key={i}
-          style={{
-            height: h,
-            width,
-            borderRadius: variant === 'text' ? 4 : 11,
-            background:
-              'linear-gradient(90deg,#eef2f8 0%,#f6f8fc 50%,#eef2f8 100%)',
-            backgroundSize: '200% 100%',
-          }}
+          className="skeleton"
+          style={{ height: h, width }}
         />
       ))}
     </div>

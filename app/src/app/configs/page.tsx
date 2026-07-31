@@ -20,10 +20,11 @@ export default function ConfigsPage() {
   const cfg = DEMO_CONFIG;
 
   return (
-    <>
-      <SiteNav trailing="样例数据 SAMPLE" />
-      <div className="layout">
-        <main>
+    <SiteNav
+      trailing="样例数据 SAMPLE"
+      title="配置库"
+      subtitle="L1 定义层配置。持久化尚未接通，因此这里只有仓库内置的那一份。"
+    >
           <section className="sec">
             <div className="sechd">
               <span className="mid">L1</span>
@@ -107,8 +108,6 @@ export default function ConfigsPage() {
             </div>
             <Note>接通持久化后，本页才会变成真正的配置列表（含创建时间、版本与历史 Run）。</Note>
           </section>
-        </main>
-      </div>
-    </>
+    </SiteNav>
   );
 }

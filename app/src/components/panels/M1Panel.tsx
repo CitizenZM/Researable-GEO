@@ -68,9 +68,13 @@ const SOURCE_GAP_COLUMNS: DataTableColumn<SourceGapRow>[] = [
  */
 function funnelColor(pct: number): string {
   if (pct >= 70) return COLORS.green;
-  if (pct >= 40) return COLORS.cellPart;
-  if (pct > 0) return COLORS.brand;
-  return COLORS.cellNone;
+  if (pct >= 40) return COLORS.heatMid;
+  // Terracotta is reserved for "this is our brand" across the whole app, so it
+  // cannot double as "low coverage" here — a 38% bar rendered in brand orange
+  // read as more important than the 42% bar beside it. Use the heat ramp's low
+  // stop instead, keeping the green→amber→red reading monotonic.
+  if (pct > 0) return COLORS.heatLowSoft;
+  return COLORS.heatLow;
 }
 
 export interface M1PanelProps {

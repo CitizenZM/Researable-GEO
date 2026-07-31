@@ -293,16 +293,14 @@ function TrendsBody() {
 
 export default function TrendsPage() {
   return (
-    <>
-      <SiteNav />
-      <div className="layout">
-        <main>
+    <SiteNav
+      title="趋势监控"
+      subtitle="同一份配置的多轮运行环比与告警。趋势依赖已落库的历史运行。"
+    >
           {/* useSearchParams needs a Suspense boundary under App Router. */}
           <Suspense fallback={<Skeleton />}>
             <TrendsBody />
           </Suspense>
-        </main>
-      </div>
-    </>
+    </SiteNav>
   );
 }
