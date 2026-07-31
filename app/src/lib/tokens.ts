@@ -1,101 +1,154 @@
 /**
- * Design tokens — mirrors src/app/globals.css :root, which is ported
- * verbatim from docs/system_docs/visibility_dashboard.html (normative baseline).
- * Use these for Recharts / inline SVG where CSS custom properties are unavailable.
+ * Design tokens — warm-neutral canvas + terracotta accent.
+ *
+ * Derived from the Searchable reference set. Two values are read directly from
+ * the product's own white-label color picker rather than eyedropped:
+ * canvas #FAFAF9 and accent #C15F3C. Everything else is a Tailwind `stone`
+ * ramp — every neutral carries a warm cast, which is what separates this from
+ * the default blue-on-slate SaaS look.
+ *
+ * Mirrors src/app/globals.css :root. Use these where CSS custom properties
+ * are unavailable (Recharts, inline SVG).
  */
 
 export const COLORS = {
-  ink: '#1a1e27',
-  sub: '#616a79',
-  line: '#e6e9f0',
-  bg: '#f3f5f9',
+  /*
+   * Legacy aliases from the previous blue-slate theme, remapped onto the warm
+   * ramp. The 17 shipped panels import these names directly; remapping rather
+   * than renaming means a missed reference can never resurrect an old value.
+   */
+  bg: '#faf9f7',
   card: '#ffffff',
-  brand: '#e8792b',
-  blue: '#2f5fd0',
-  green: '#1f8a5b',
-  amber: '#c07a00',
-  red: '#c8102e',
-  purple: '#6b46c1',
-  grey: '#aab3c2',
-
-  // extended palette used across the dashboard body
-  topbar: '#0f1729',
-  topbar2: '#1c2740',
-  topbarLine: '#2b3a5c',
-  topbarChipFg: '#b8c4dc',
-  muted: '#9aa3b2',
-  midBg: '#eef2f8',
-  thBg: '#fafbfd',
-  rowHover: '#fafcff',
-  cardSoft: '#fbfcfe',
-  navHover: '#e9edf5',
-  sampleBg: '#3a2a12',
-  sampleFg: '#f0b866',
-  sampleLine: '#5c451c',
-  flowFg: '#d6e2ff',
-  cellPart: '#f0b866',
-  cellPartFg: '#3a2a12',
-  cellNone: '#f3c0c9',
-  cellNoneFg: '#7a1220',
-  off: '#cfd6e0',
-
-  // chart-only tints lifted from the sample's Chart.js datasets
-  track: '#e6eaf2',
-  neutralBar: '#c9d2df',
-  neutralBarSoft: '#cbd3df',
-  neutralBarDark: '#bcc6d6',
-  slate: '#5b6472',
-  slateMid: '#7a8395',
-  brandSoft: '#f2b98a',
-  blueSoft: '#8aa8e8',
-  blueLine: '#4a90d9',
-  greenSoft: '#7ec89f',
+  line: '#e7e5e4',
+  brand: '#c15f3c',
+  brandSoft: '#e8bfae',
+  grey: '#d6d3d1',
+  slate: '#57534e',
+  slateMid: '#78716c',
+  purple: '#a855f7',
   redDeep: '#b91c1c',
-  redSoft: '#f0a3a3',
+  redSoft: '#fecaca',
+  greenSoft: '#bbf7d0',
+  blueSoft: '#93c5fd',
+  blueLine: '#3b82f6',
+  cellPart: '#fde68a',
+  cellPartFg: '#78350f',
+  cellNone: '#fecaca',
+  cellNoneFg: '#7f1d1d',
+  thBg: '#f5f4f2',
+  rowHover: '#faf9f7',
+  cardSoft: '#faf9f7',
+  midBg: '#f5f4f2',
+  navHover: '#f0efed',
+  off: '#d6d3d1',
+  topbar: '#292524',
+
+  // ---- core surfaces ----
+  canvas: '#faf9f7',
+  surface: '#ffffff',
+  surfaceSubtle: '#f5f4f2',
+  surfaceActive: '#f0efed',
+  border: '#e7e5e4',
+  borderStrong: '#d6d3d1',
+
+  // ---- text ----
+  ink: '#1c1917',
+  sub: '#57534e',
+  muted: '#a8a29e',
+
+  // ---- accent ----
+  /** Rationed: growth/setup CTAs, active filters, own-brand data marks. */
+  accent: '#c15f3c',
+  accentSoft: '#e8bfae',
+  accentTint: '#fbf0eb',
+  /** Second primary tier for system/data actions (Export, Generate). */
+  dark: '#292524',
+
+  // ---- semantic ----
+  green: '#16a34a',
+  greenBg: '#dcfce7',
+  red: '#dc2626',
+  redBg: '#fee2e2',
+  amber: '#d97706',
+  amberBg: '#fef3c7',
+  blue: '#3b82f6',
+  blueBg: '#dbeafe',
+
+  // ---- heatmap ramp (position distribution / matrix cells) ----
+  heatHigh: '#86efac',
+  heatHighSoft: '#bbf7d0',
+  heatMid: '#fde68a',
+  heatMidSoft: '#fcd34d',
+  heatLow: '#fecaca',
+  heatLowSoft: '#fca5a5',
+
+  // ---- chart neutrals ----
+  /** Line charts default to near-black with a faint area fade. */
+  chartLine: '#1c1917',
+  chartArea: 'rgba(28,25,23,0.06)',
+  grid: '#ecebe9',
+  track: '#eeedeb',
+  neutralBar: '#d6d3d1',
+  neutralBarSoft: '#e7e5e4',
 } as const;
 
 export type ColorToken = keyof typeof COLORS;
 
-export const SHADOW =
-  '0 1px 3px rgba(20,30,60,.06), 0 1px 2px rgba(20,30,60,.04)';
+/** Elevation is reserved for true overlays — cards use borders, never shadow. */
+export const SHADOW = {
+  overlay: '0 10px 32px rgba(28,25,23,.12), 0 2px 8px rgba(28,25,23,.06)',
+  raised: '0 1px 2px rgba(28,25,23,.06)',
+} as const;
 
+export const FONT_SANS =
+  '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
+/** Serif is rationed: page H1s and in-card section headings only. Never on data. */
+export const FONT_SERIF =
+  'ui-serif, Georgia, "Times New Roman", "Songti SC", "SimSun", serif';
 export const FONT_MONO = '"SF Mono", ui-monospace, Menlo, Consolas, monospace';
 
 export const CHART_DEFAULTS = {
-  fontFamily: "-apple-system,'Segoe UI','Microsoft YaHei',sans-serif",
+  fontFamily: FONT_SANS,
   fontSize: 11,
-  color: '#616a79',
-  gridColor: '#eef2f8',
+  color: COLORS.muted,
+  gridColor: COLORS.grid,
   legendBoxWidth: 10,
 } as const;
 
-/** Recharts-ready convenience objects. */
 export const AXIS_TICK = {
-  fill: CHART_DEFAULTS.color,
-  fontSize: CHART_DEFAULTS.fontSize,
-  fontFamily: CHART_DEFAULTS.fontFamily,
+  fill: COLORS.muted,
+  fontSize: 11,
+  fontFamily: FONT_SANS,
 } as const;
 
+/** Horizontal gridlines only, no vertical, no axis domain stroke. */
 export const GRID_PROPS = {
-  stroke: CHART_DEFAULTS.gridColor,
-  strokeDasharray: '0',
+  stroke: COLORS.grid,
+  strokeDasharray: '3 3',
   vertical: false,
 } as const;
 
+/**
+ * Confidence styling.
+ *
+ * Per the reference's quiet-provenance pattern these render as a muted (i)
+ * affordance rather than loud badges — but the label is never dropped: it
+ * moves into the tooltip/adjacent caption, it does not disappear.
+ */
 export type ConfidenceLevel = 'real' | 'measured' | 'sample' | 'estimated';
 
 export const CONFIDENCE_STYLES: Record<
   ConfidenceLevel,
-  { bg: string; fg: string; border?: string }
+  { bg: string; fg: string; border?: string; label: string }
 > = {
-  real: { bg: '#e7f4ee', fg: COLORS.green },
-  measured: { bg: '#e9f0fc', fg: COLORS.blue },
-  sample: { bg: '#fbf1de', fg: COLORS.amber },
-  // 4th level: dashed border signals inference, not observation (doc 04 §7)
+  real: { bg: COLORS.greenBg, fg: '#166534', label: '真实' },
+  measured: { bg: COLORS.blueBg, fg: '#1e40af', label: '实测' },
+  sample: { bg: COLORS.amberBg, fg: '#854d0e', label: '样例' },
   estimated: {
-    bg: '#fbf1de',
-    fg: COLORS.amber,
-    border: `1px dashed ${COLORS.amber}`,
+    bg: COLORS.surfaceSubtle,
+    fg: COLORS.sub,
+    border: COLORS.borderStrong,
+    label: '近似',
   },
 };
 
@@ -106,55 +159,60 @@ export const CONFIDENCE_CLASS: Record<ConfidenceLevel, string> = {
   estimated: 'b-estimated',
 };
 
-/** M1 逐问战场矩阵 cell states. */
+/** M1 question-matrix cells. */
 export const MATRIX_COLORS = {
-  full: { bg: COLORS.green, fg: '#ffffff' },
-  part: { bg: COLORS.cellPart, fg: COLORS.cellPartFg },
-  none: { bg: COLORS.cellNone, fg: COLORS.cellNoneFg },
+  full: { bg: COLORS.heatHigh, fg: '#14532d' },
+  part: { bg: COLORS.heatMid, fg: '#78350f' },
+  none: { bg: COLORS.heatLow, fg: '#7f1d1d' },
 } as const;
 
 export type MatrixState = keyof typeof MATRIX_COLORS;
 
-/** M2 心智词覆盖分层 state colors. */
+/** M2 four-state mindword coverage. */
 export const MINDWORD_STATE_COLORS = {
-  承接: COLORS.green, // 承接 — fully covered
-  局部: COLORS.cellPart, // 局部 — partial
-  部分: COLORS.neutralBar, // 部分 — thin
-  零: COLORS.cellNone, // 零提及 — absent
+  承接: COLORS.green,
+  局部: COLORS.heatMidSoft,
+  部分: COLORS.neutralBar,
+  零: COLORS.heatLow,
 } as const;
 
 export type MindwordState = keyof typeof MINDWORD_STATE_COLORS;
 
-/** Own brand is ALWAYS orange; competitors are grey (or blue when a line needs separation). */
-export const BRAND_COLOR = COLORS.brand;
-export const COMPETITOR_COLOR = COLORS.grey;
-export const COMPETITOR_LINE_COLOR = COLORS.blueLine;
+/**
+ * Own brand is ALWAYS terracotta; competitors are neutral.
+ * Bar charts encode only own-vs-competitor — each bar is already labelled, so
+ * varying competitor hues would imply a ranking that does not exist.
+ */
+export const BRAND_COLOR = COLORS.accent;
+export const COMPETITOR_COLOR = COLORS.neutralBar;
+export const COMPETITOR_LINE_COLOR = '#78716c';
 
-/** Ordered competitor series palette (never orange — that is reserved for own brand). */
+/** Line charts DO need distinct hues — overlapping lines can't be told apart by position. */
 export const COMPETITOR_SERIES = [
-  COLORS.grey,
-  COLORS.blueLine,
-  COLORS.slate,
-  COLORS.purple,
+  '#78716c',
+  '#3b82f6',
+  '#2e8b8b',
+  '#a855f7',
 ] as const;
 
-/**
- * Categorical bar color: encodes ONLY "is this the audited brand".
- *
- * In a bar chart each bar is already labeled, so varying competitor hues adds
- * no information and actively misleads — a reader infers the colors mean
- * something. Own brand orange, every competitor the same grey.
- */
 export function seriesColor(isOwnBrand: boolean, _index = 0): string {
   return isOwnBrand ? BRAND_COLOR : COMPETITOR_COLOR;
 }
 
-/**
- * Line/multi-series color: competitors DO need distinct hues here, because
- * overlapping lines cannot be told apart by position alone.
- */
 export function lineSeriesColor(isOwnBrand: boolean, index = 0): string {
   return isOwnBrand
     ? BRAND_COLOR
     : COMPETITOR_SERIES[index % COMPETITOR_SERIES.length];
 }
+
+/** Categorical palette for topic/source-type breakdowns. */
+export const CATEGORICAL = [
+  '#c15f3c',
+  '#3b82f6',
+  '#16a34a',
+  '#a855f7',
+  '#d97706',
+  '#2e8b8b',
+  '#be123c',
+  '#78716c',
+] as const;
