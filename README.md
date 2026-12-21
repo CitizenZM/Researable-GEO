@@ -24,7 +24,7 @@ pnpm build        # 生产构建
 
 无需任何 API key 即可查看完整 Dashboard（样例数据）。真实采集需要 `ANTHROPIC_API_KEY`；持久化需要 `DATABASE_URL`。见 `app/.env.example`。
 
-`/api/health` 会如实报告当前部署**实际具备**哪些能力：
+配置目前仅作为内存中的草稿使用，不会持久化。`POST /api/runs` 只在内存中执行，不会持久化 Run。`/api/health` 会如实报告当前部署**实际具备**哪些能力：
 
 ```json
 { "capabilities": { "liveCollection": false, "persistence": false }, "moduleCount": 14 }
@@ -51,7 +51,7 @@ pnpm build        # 生产构建
 | `/configs`, `/configs/new` | — | 配置库 + 6 步配置向导 |
 | `/runs/[id]` | — | Run 状态 |
 
-**API**：`POST /api/runs`（不落库）· `POST /api/runs/persist`（落库）· `GET /api/runs/sample` · `GET /api/lineage` · `GET /api/trends` · `GET /api/export?format=html\|md\|csv\|pdf` · `POST /api/configs/validate` · `GET /api/health` · `GET /api/cron/recurring`
+**API**：`POST /api/runs`（不持久化）· `POST /api/runs/persist`（落库）· `GET /api/runs/sample` · `GET /api/lineage` · `GET /api/trends` · `GET /api/export?format=html\|md\|csv\|pdf` · `POST /api/configs/validate` · `GET /api/health` · `GET /api/cron/recurring`
 
 ---
 
