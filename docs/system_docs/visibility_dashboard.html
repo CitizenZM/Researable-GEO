@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>品牌可见度 × 竞品情报 · Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js"></script>
+<style>
+  :root{
+    --ink:#1a1e27;--sub:#616a79;--line:#e6e9f0;--bg:#f3f5f9;--card:#fff;
+    --brand:#e8792b;--blue:#2f5fd0;--green:#1f8a5b;--amber:#c07a00;--red:#c8102e;--purple:#6b46c1;
+    --shadow:0 1px 3px rgba(20,30,60,.06),0 1px 2px rgba(20,30,60,.04);
+    --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  /* top bar */
+  header{position:sticky;top:0;z-index:50;background:#0f1729;color:#fff;display:flex;align-items:center;gap:16px;
+    padding:11px 22px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  header .logo{font-weight:800;font-size:15px;letter-spacing:.02em}
+  header .logo span{color:var(--brand)}
+  header .sel{display:flex;align-items:center;gap:7px;background:#1c2740;border:1px solid #2b3a5c;border-radius:8px;padding:5px 10px;font-size:13px}
+  header .sel b{color:var(--brand)}
+  header select{background:#1c2740;color:#fff;border:none;font-size:13px;font-family:inherit;outline:none}
+  header .chip{font-size:11.5px;background:#1c2740;border:1px solid #2b3a5c;border-radius:16px;padding:3px 11px;color:#b8c4dc}
+  header .sample{margin-left:auto;font-size:11px;font-weight:700;background:#3a2a12;color:#f0b866;border:1px solid #5c451c;border-radius:16px;padding:3px 12px}
+  .layout{display:flex;max-width:1500px;margin:0 auto}
+  aside{position:sticky;top:47px;align-self:flex-start;width:216px;height:calc(100vh - 47px);overflow-y:auto;
+    padding:16px 10px 60px;font-size:12.8px}
+  aside .grp{margin:12px 6px 4px;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#9aa3b2}
+  aside a{display:flex;align-items:center;gap:8px;color:var(--sub);text-decoration:none;padding:6px 10px;border-radius:8px;margin:1px 0}
+  aside a:hover{background:#e9edf5;color:var(--ink)}
+  aside a.active{background:var(--blue);color:#fff}
+  aside a .mid{font-family:var(--mono);font-size:10px;opacity:.7}
+  main{flex:1;min-width:0;padding:22px 26px 120px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:0 0 18px;box-shadow:var(--shadow);scroll-margin-top:60px}
+  .sechd{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .sechd .mid{font-family:var(--mono);font-size:11px;background:#eef2f8;color:var(--sub);padding:2px 8px;border-radius:6px}
+  .sechd h2{font-size:19px;margin:0}
+  .sechd .badge{margin-left:auto;font-size:10.5px;font-weight:700;letter-spacing:.05em;padding:2px 9px;border-radius:14px}
+  .b-sample{background:#fbf1de;color:var(--amber)} .b-real{background:#e7f4ee;color:var(--green)} .b-measured{background:#e9f0fc;color:var(--blue)}
+  .subtitle{color:var(--sub);font-size:13px;margin:2px 0 14px}
+  .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:10px 0 14px}
+  .kpi .c{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:#fbfcfe}
+  .kpi .c .l{font-size:11.5px;color:var(--sub)}
+  .kpi .c .n{font-size:25px;font-weight:800;letter-spacing:-.02em;margin:1px 0;line-height:1.15}
+  .kpi .c small{font-size:10.5px;color:#9aa3b2}
+  .kpi .c.br{border-top:3px solid var(--brand)} .kpi .c.bl{border-top:3px solid var(--blue)}
+  .kpi .c.gr{border-top:3px solid var(--green)} .kpi .c.am{border-top:3px solid var(--amber)} .kpi .c.rd{border-top:3px solid var(--red)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .chartbox{position:relative;height:250px;margin-top:6px}
+  .chartbox.sm{height:210px}
+  h4{font-size:13px;margin:14px 0 6px;color:var(--ink)}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0}
+  th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{color:var(--sub);font-weight:600;font-size:11.5px;background:#fafbfd}
+  tbody tr:hover{background:#fafcff}
+  .pill{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:12px}
+  .p-g{background:#e7f4ee;color:var(--green)} .p-a{background:#fbf1de;color:var(--amber)}
+  .p-r{background:#fbe9ec;color:var(--red)} .p-k{background:#eceff4;color:var(--sub)} .p-b{background:#e9f0fc;color:var(--blue)}
+  .diag{border-radius:11px;padding:13px 15px;border:1px solid var(--line)}
+  .diag.warn{background:#fff8ee;border-left:4px solid var(--amber)}
+  .diag.ok{background:#f0f9f4;border-left:4px solid var(--green)}
+  .diag.info{background:#eef4ff;border-left:4px solid var(--blue)}
+  .diag .t{font-weight:700;margin-bottom:3px}
+  /* matrix heatmap */
+  .matrix{display:grid;gap:3px;margin-top:8px;font-size:11px}
+  .matrix .h{font-weight:600;color:var(--sub);font-size:10.5px;padding:4px}
+  .matrix .q{padding:5px 7px;background:#fafbfd;border-radius:5px;font-size:11px;line-height:1.3}
+  .cell{display:flex;align-items:center;justify-content:center;border-radius:5px;font-weight:700;font-size:11px;min-height:30px}
+  .c-full{background:#1f8a5b;color:#fff} .c-part{background:#f0b866;color:#3a2a12} .c-none{background:#f3c0c9;color:#7a1220}
+  .legend{display:flex;gap:14px;font-size:11px;color:var(--sub);margin-top:8px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:middle}
+  .bars{margin-top:6px}
+  .bars .r{display:grid;grid-template-columns:130px 1fr 46px;align-items:center;gap:8px;margin:5px 0;font-size:12px}
+  .bars .track{background:#eef2f8;border-radius:6px;height:15px;overflow:hidden}
+  .bars .fill{height:100%;border-radius:6px}
+  .note{font-size:11.5px;color:#9aa3b2;margin-top:8px}
+  .capgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:8px}
+  .cap{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:12px;background:#fbfcfe}
+  .cap.on{border-left:3px solid var(--green)} .cap.off{border-left:3px solid #cfd6e0;opacity:.72}
+  .cap .s{font-size:10px;font-weight:700}
+  .presc th{cursor:pointer;user-select:none}
+  .presc th:hover{color:var(--blue)}
+  .flow{font-family:var(--mono);font-size:12px;background:#0f1729;color:#d6e2ff;border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.7}
+  .mermaid{background:#fbfcfe;border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;overflow-x:auto}
+  @media(max-width:1000px){aside{display:none}.row2,.row3{grid-template-columns:1fr}main{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Visibility<span>·</span>OS</div>
+  <div class="sel">主品牌:&nbsp;<b>本品牌</b>
+    <select><option>本品牌 (Demo)</option><option>切换品牌…</option></select>
+  </div>
+  <div class="chip">品类: 电视 · US</div>
+  <div class="chip">2026-Q3</div>
+  <div class="chip">模式: 一次性诊断</div>
+  <div class="sample">● 样例数据 SAMPLE — 结构演示，非真实采集</div>
+</header>
+
+<div class="layout">
+<aside id="nav">
+  <div class="grp">概览</div>
+  <a href="#overview" class="active">总览 Overview</a>
+  <div class="grp">AI & 心智</div>
+  <a href="#m1"><span class="mid">M1</span> GEO / AI 可见度</a>
+  <a href="#m2"><span class="mid">M2</span> 心智词覆盖分层</a>
+  <a href="#m3"><span class="mid">M3</span> 竞品可见度对比</a>
+  <a href="#m4"><span class="mid">M4</span> 信源结构</a>
+  <div class="grp">投放 & 归因</div>
+  <a href="#m5"><span class="mid">M5</span> PR 投放结构</a>
+  <a href="#m6"><span class="mid">M6</span> 滞后相关归因</a>
+  <a href="#m7"><span class="mid">M7</span> 达人与社区腿</a>
+  <a href="#m8"><span class="mid">M8</span> 竞品对打战役</a>
+  <div class="grp">语义 & 电商</div>
+  <a href="#m9"><span class="mid">M9</span> 竞品数据清洗</a>
+  <a href="#m10"><span class="mid">M10</span> 语义战场</a>
+  <a href="#m11"><span class="mid">M11</span> 电商实测 + VOC</a>
+  <div class="grp">搜索 & 社区</div>
+  <a href="#m12"><span class="mid">M12</span> SEO 关键词战场</a>
+  <a href="#m13"><span class="mid">M13</span> 社区 & 视频</a>
+  <div class="grp">综合层</div>
+  <a href="#x1"><span class="mid">X1</span> 诊断引擎</a>
+  <a href="#x2"><span class="mid">X2</span> 处方清单</a>
+  <a href="#x5"><span class="mid">X5</span> 架构 & 数据流</a>
+  <a href="#m14"><span class="mid">M14</span> 能力全景</a>
+</aside>
+
+<main>
+
+<!-- OVERVIEW -->
+<section id="overview">
+  <div class="sechd"><span class="mid">OVER</span><h2>总览 Overview</h2><span class="badge b-sample">样例</span></div>
+  <div class="subtitle">主矛盾一句话：<b>本品牌属「覆盖型缺口」——被想到得太少，但一旦被想到、排位不差。</b>处方方向=扩场景覆盖，而非提排位。</div>
+  <div class="kpi">
+    <div class="c br"><div class="l">GEO 综合分</div><div class="n">44.4<small>/100</small></div><small>赢在排位，输在覆盖</small></div>
+    <div class="c bl"><div class="l">AI 提及率</div><div class="n">26.3%</div><small>四家竞品中最低</small></div>
+    <div class="c gr"><div class="l">提及时均位</div><div class="n">#1.9</div><small>仅次于头部竞品</small></div>
+    <div class="c am"><div class="l">官网被引率</div><div class="n">5.3%</div><small>仅联网型引擎承接</small></div>
+    <div class="c rd"><div class="l">漏走品类需求/月</div><div class="n">10.5K</div><small>未上榜品类词搜索量</small></div>
+  </div>
+  <div class="row2">
+    <div><h4>GEO 综合分构成（得分 vs 满分）</h4><div class="chartbox sm"><canvas id="ovGeo"></canvas></div></div>
+    <div><h4>四品牌 AI 提及率对比</h4><div class="chartbox sm"><canvas id="ovBrand"></canvas></div></div>
+  </div>
+  <h4>14 个维度模块运行状态</h4>
+  <div class="capgrid" id="ovMods"></div>
+</section>
+
+<!-- M1 GEO -->
+<section id="m1">
+  <div class="sechd"><span class="mid">M1</span><h2>GEO / AI 可见度</h2><span class="badge b-measured">实测·4引擎×11问</span></div>
+  <div class="subtitle">同一品牌，「你叫得出它名字」的问题 vs「你只描述需求」的问题里，AI 表现天差地别。这是整个 GEO 最关键的一张图。</div>
+  <div class="kpi">
+    <div class="c bl"><div class="l">购问出现率</div><div class="n">41%</div></div>
+    <div class="c gr"><div class="l">品牌直接/对比出现率</div><div class="n">100%</div></div>
+    <div class="c rd"><div class="l">品类发现出现率</div><div class="n">8%</div></div>
+    <div class="c am"><div class="l">纸感赛道 SoV</div><div class="n">17.5%</div><small>第3名</small></div>
+  </div>
+  <div class="row2">
+    <div><h4>漏斗分层出现率（越上游越值钱）</h4><div class="chartbox"><canvas id="m1Funnel"></canvas></div></div>
+    <div><h4>分引擎特性：活在实时网页，未进模型记忆</h4>
+      <table><thead><tr><th>AI引擎</th><th>类型</th><th>出现率</th><th>均位</th><th>答带引用</th></tr></thead>
+      <tbody>
+        <tr><td>Perplexity</td><td><span class="pill p-b">联网</span></td><td>73%</td><td>#1.38</td><td>7.2</td></tr>
+        <tr><td>ChatGPT</td><td><span class="pill p-k">训练</span></td><td>27%</td><td>#1</td><td>0</td></tr>
+        <tr><td>Gemini</td><td><span class="pill p-k">训练</span></td><td>27%</td><td>#1</td><td>0</td></tr>
+        <tr><td>DeepSeek</td><td><span class="pill p-k">训练</span></td><td>36%</td><td>#1.25</td><td>0</td></tr>
+      </tbody></table>
+      <div class="note">处方：联网型已覆盖；要进训练型「记忆」，需第三方+社区反复提及。</div>
+    </div>
+  </div>
+  <h4>逐问战场矩阵（每格=该问题被提没/第几）</h4>
+  <div class="matrix" id="m1Matrix"></div>
+  <div class="legend"><span><i style="background:#1f8a5b"></i>全中(已拿下)</span><span><i style="background:#f0b866"></i>部分命中(一步能抢)</span><span><i style="background:#f3c0c9"></i>全军覆没(必补)</span></div>
+  <h4 style="margin-top:16px">Source Gap · AI 高频引用但本品缺席（内容铺设清单）</h4>
+  <table><thead><tr><th>#</th><th>高频引用来源</th><th>类型</th><th>被引次数</th><th>本品处方动作</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>youtube.com</td><td>视频</td><td>26</td><td>寄测机、合作评测号</td></tr>
+    <tr><td>2</td><td>reddit.com</td><td>社区</td><td>8</td><td>真实答疑种草(非硬广)</td></tr>
+    <tr><td>3</td><td>authority-review.com</td><td>权威测评</td><td>3</td><td>投稿/寄样，争取收录</td></tr>
+    <tr><td>4</td><td>versus.com</td><td>对比站</td><td>3</td><td>补齐对比页数据</td></tr>
+  </tbody></table>
+</section>
+
+<!-- M2 -->
+<section id="m2">
+  <div class="sechd"><span class="mid">M2</span><h2>心智词覆盖分层</h2><span class="badge b-measured">实测</span></div>
+  <div class="subtitle">15 类心智词里本品只在 8 类产生提及，7 类泛需求/购买词为零。断层在「品牌技术词满、泛品类空」。</div>
+  <div class="row2">
+    <div>
+      <table><thead><tr><th>心智词</th><th>意图</th><th>提及率</th><th>状态</th></tr></thead><tbody>
+        <tr><td>品牌技术词指名</td><td>brand_tech</td><td>100%</td><td><span class="pill p-g">承接</span></td></tr>
+        <tr><td>护眼/体验属性</td><td>experience</td><td>75%</td><td><span class="pill p-a">局部</span></td></tr>
+        <tr><td>核心任务词</td><td>task</td><td>66.7%</td><td><span class="pill p-a">局部</span></td></tr>
+        <tr><td>类纸/显示路线</td><td>attribute</td><td>50%</td><td><span class="pill p-a">局部</span></td></tr>
+        <tr><td>垂直任务词</td><td>task</td><td>33.3%</td><td><span class="pill p-k">部分</span></td></tr>
+        <tr><td>价格带词</td><td>price</td><td>25%</td><td><span class="pill p-k">部分</span></td></tr>
+        <tr><td>性价比/人群/泛品类(7类)</td><td>generic</td><td>0%</td><td><span class="pill p-r">零提及</span></td></tr>
+      </tbody></table>
+    </div>
+    <div><h4>各心智词提及率</h4><div class="chartbox"><canvas id="m2Bar"></canvas></div>
+      <div class="note">建议优先补：属泛需求/购买意图且当前为零的类——把技术资产外溢为场景选择理由。</div>
+    </div>
+  </div>
+</section>
+
+<!-- M3 -->
+<section id="m3">
+  <div class="sechd"><span class="mid">M3</span><h2>竞品可见度对比</h2><span class="badge b-measured">实测</span></div>
+  <div class="subtitle">竞品用广覆盖建立优先权，本品只在少数相关场景进前位。同一问题集、同一分母。</div>
+  <div class="row2">
+    <div><div class="chartbox"><canvas id="m3Bar"></canvas></div></div>
+    <div><table><thead><tr><th>品牌</th><th>提及率</th><th>官网率</th><th>均位</th><th>相对本品差</th></tr></thead><tbody>
+      <tr><td>竞品A</td><td><b>64.5%</b></td><td>10.5%</td><td>1.45</td><td>+38.2 ppt</td></tr>
+      <tr><td>竞品B</td><td>38.2%</td><td>2.6%</td><td>2.79</td><td>+11.8 ppt</td></tr>
+      <tr><td>竞品C(垂直)</td><td>31.6%</td><td>2.6%</td><td>1.96</td><td>+5.3 ppt</td></tr>
+      <tr><td style="color:var(--brand)"><b>本品牌</b></td><td>26.3%</td><td>5.3%</td><td>1.90</td><td>—</td></tr>
+    </tbody></table>
+    <div class="diag info" style="margin-top:10px"><div class="t">定性对位</div>竞品A=「高覆盖·高优先」；本品=「低覆盖·较高位置」。短板是被想到得太少，不是排得不够好。</div>
+    </div>
+  </div>
+</section>
+
+<!-- M4 -->
+<section id="m4">
+  <div class="sechd"><span class="mid">M4</span><h2>信源结构分析</h2><span class="badge b-measured">实测·737条</span></div>
+  <div class="subtitle">垂直媒体+社交社区合计过半，决定推荐角色；榜单推荐类内容独占近六成，最易被 AI 复用。</div>
+  <div class="row2">
+    <div><h4>信源类型占比</h4><div class="chartbox sm"><canvas id="m4Type"></canvas></div></div>
+    <div><h4>内容类型占比（已归类489条）</h4><div class="chartbox sm"><canvas id="m4Content"></canvas></div></div>
+  </div>
+  <div class="note">TOP信源平台：youtube 10.2% · reddit 9.5% · 权威测评站 3.4% · 综合媒体 2.6% …… 高引用内容标题共同结构=「Best for X」角色化框架。</div>
+</section>
+
+<!-- M5 -->
+<section id="m5">
+  <div class="sechd"><span class="mid">M5</span><h2>PR 投放量与结构</h2><span class="badge b-real">真实</span></div>
+  <div class="subtitle">429 篇 / 7 款产品，近半落头部媒体；6 月下旬集中爆发，叠促销窗。</div>
+  <div class="kpi">
+    <div class="c bl"><div class="l">发稿总量</div><div class="n">429</div></div>
+    <div class="c bl"><div class="l">Top Tier 10M+</div><div class="n">21%</div></div>
+    <div class="c bl"><div class="l">Tier1 1M+</div><div class="n">23%</div></div>
+    <div class="c am"><div class="l">头部媒体合计</div><div class="n">44%</div></div>
+  </div>
+  <h4>每日发稿节奏（叠促销窗口）</h4>
+  <div class="chartbox"><canvas id="m5Cadence"></canvas></div>
+</section>
+
+<!-- M6 -->
+<section id="m6">
+  <div class="sechd"><span class="mid">M6</span><h2>滞后相关归因 · 内容→搜索→销量</h2><span class="badge b-measured">实测</span></div>
+  <div class="subtitle">发稿后 3–4 天 BSR 改善达峰（r=0.73），7 天后衰减 → PR 带货窗口约一周，节奏应按「周投放脉冲」设计。</div>
+  <div class="kpi">
+    <div class="c gr"><div class="l">发稿→BSR改善</div><div class="n">r=0.73</div><small>峰值滞后3–4天</small></div>
+    <div class="c bl"><div class="l">搜索→BSR</div><div class="n">r=0.65</div></div>
+    <div class="c am"><div class="l">发稿→搜索(日级)</div><div class="n">0.13–0.30</div><small>弱相关·如实标注</small></div>
+  </div>
+  <h4>滞后相关扫描（横轴=发稿后第 N 天）</h4>
+  <div class="chartbox"><canvas id="m6Lag"></canvas></div>
+  <div class="note">诚信：仅 |r|≥0.6 下因果措辞；弱相关段落不粉饰、不硬造。</div>
+</section>
+
+<!-- M7 -->
+<section id="m7">
+  <div class="sechd"><span class="mid">M7</span><h2>达人与社区腿</h2><span class="badge b-measured">实测</span></div>
+  <div class="subtitle">头部集中度危险：Top1 达人一条占全部达人流量 78.5%，本质是「一条爆款+一堆陪跑」，复制性存疑。</div>
+  <div class="row2">
+    <div><h4>达人战果（按播放量·集中度78.5%）</h4><div class="chartbox sm"><canvas id="m7Kol"></canvas></div></div>
+    <div><h4>社区种草分布（按命中贴数）</h4><div class="chartbox sm"><canvas id="m7Reddit"></canvas></div></div>
+  </div>
+  <div class="note">隐藏亮点：垂类社区以「痛点讨论」软植入，与产品场景形成闭环——建议放大，分散达人依赖。</div>
+</section>
+
+<!-- M8 -->
+<section id="m8">
+  <div class="sechd"><span class="mid">M8</span><h2>竞品对打战役 · 搜索×BSR闭环</h2><span class="badge b-real">真实</span></div>
+  <div class="subtitle">借竞品搜索下行窗口集中发稿，搜索差距从 4 月 30 倍收窄到 6 月 22 倍；BSR 逆势跃升，闭环成立。</div>
+  <div class="row2">
+    <div><h4>五机型 Google 搜索热度（日级·本品橙色）</h4><div class="chartbox"><canvas id="m8Search"></canvas></div></div>
+    <div><h4>Amazon BSR 走势（轴倒置·越高越好）</h4><div class="chartbox"><canvas id="m8Bsr"></canvas></div>
+      <div class="diag ok" style="margin-top:8px"><div class="t">闭环判定：成立</div>新品 BSR 三月内进约 20 倍；「内容曝光→平台引流→订单转化」正向闭环成立，可加码。</div>
+    </div>
+  </div>
+</section>
+
+<!-- M9 -->
+<section id="m9">
+  <div class="sechd"><span class="mid">M9</span><h2>竞品数据清洗 · 诚信护城河</h2><span class="badge b-measured">实测·四层管道</span></div>
+  <div class="subtitle">竞品原始「声量」5,175 篇看似领先 12 倍；四层清洗后真实编辑内容仅 187 篇，本品 429 篇头部投放反而是其 2.3 倍。口径不洗，结论就反。</div>
+  <h4>四层清洗漏斗（5,175 → 187，96.4% 是噪音）</h4>
+  <div class="bars" id="m9Funnel"></div>
+  <div class="note">①关键词硬匹配 −1,852 · ②域名黑名单 −2,553 · ③语义相关LLM −563 · ④转载去重 −20 · = 有效 187（留存率 3.6%）</div>
+</section>
+
+<!-- M10 -->
+<section id="m10">
+  <div class="sechd"><span class="mid">M10</span><h2>语义战场 · 媒体在怎么写</h2><span class="badge b-measured">实测·LLM</span></div>
+  <div class="subtitle">同样被夸，两个品牌被夸的点完全不同——这决定了各自占据的用户心智。</div>
+  <div class="row2">
+    <div><h4>媒体报道情感结构（本品 vs 竞品）</h4><div class="chartbox sm"><canvas id="m10Sent"></canvas></div>
+      <div class="note">口径注：本品=自投PR语料；竞品=自然媒体监测。不同类比，已标注。</div>
+    </div>
+    <div><h4>形容词对位（被夸用词 · LLM抽取）</h4>
+      <table><thead><tr><th>夸本品的词</th><th>≈次</th><th>夸竞品的词</th><th>≈次</th></tr></thead><tbody>
+        <tr><td>护眼/纸感</td><td>15</td><td>powerful/性能</td><td>10</td></tr>
+        <tr><td>兼顾生产力与舒适</td><td>15</td><td>gaming/游戏</td><td>20</td></tr>
+        <tr><td>为读者打造</td><td>4</td><td>价格实惠</td><td>12</td></tr>
+        <tr><td>取代阅读设备</td><td>2</td><td>附赠手写笔</td><td>8</td></tr>
+      </tbody></table>
+      <div class="note">对位结论：本品核心心智=护眼体验+取代阅读设备；竞品=高性能游戏+性价比。走差异化细分路线。</div>
+    </div>
+  </div>
+</section>
+
+<!-- M11 -->
+<section id="m11">
+  <div class="sechd"><span class="mid">M11</span><h2>电商实测 + 评论 VOC + Battlecard</h2><span class="badge b-measured">实测·313评论</span></div>
+  <div class="subtitle">星级是表面，评论正文才是弹药库。竞品差评根因，就是本品的卖点清单。</div>
+  <div class="row2">
+    <div><h4>最近评论星级分布（按机型）</h4><div class="chartbox"><canvas id="m11Star"></canvas></div></div>
+    <div><h4>竞品差评 → 本品反打（Battlecard）</h4>
+      <table><thead><tr><th>竞品差评根因</th><th>本品反打话术</th><th>支撑证据</th></tr></thead><tbody>
+        <tr><td><span class="pill p-r">屏幕残影</span></td><td><span class="pill p-g">本品无残影·护眼更清晰</span></td><td>护眼纸感屏VOC</td></tr>
+        <tr><td><span class="pill p-r">续航差</span></td><td><span class="pill p-g">续航好·远超竞品</span></td><td>用户电池续航好</td></tr>
+        <tr><td><span class="pill p-r">设备死机</span></td><td><span class="pill p-g">稳定不冻结·体验流畅</span></td><td>手写体验流畅反馈</td></tr>
+      </tbody></table>
+      <div class="note">硬约束：反打话术必须基于本品真实被夸点，不得编造。</div>
+    </div>
+  </div>
+</section>
+
+<!-- M12 -->
+<section id="m12">
+  <div class="sechd"><span class="mid">M12</span><h2>SEO 关键词战场 + ICE</h2><span class="badge b-measured">实测·真实SERP</span></div>
+  <div class="subtitle">占住品牌名，丢掉品类需求（与 M1 漏斗完全同构）。10 个品类词只上榜 1 个自有品牌词。</div>
+  <div class="row2">
+    <div><h4>ICE 缺口可攻性优先级（该先打谁）</h4><div class="chartbox"><canvas id="m12Ice"></canvas></div>
+      <div class="note">ICE = √月搜量 × 卖点相关度 × 意图权重 × 可攻性</div>
+    </div>
+    <div><h4>关键词战场明细</h4>
+      <table><thead><tr><th>关键词</th><th>月搜量</th><th>本品排名</th><th>ICE</th></tr></thead><tbody>
+        <tr><td>tablet for note taking</td><td>6,600</td><td><span class="pill p-r">—</span></td><td><b>51</b></td></tr>
+        <tr><td>color e ink tablet</td><td>2,400</td><td><span class="pill p-r">—</span></td><td>30.8</td></tr>
+        <tr><td>remarkable alternative</td><td>880</td><td><span class="pill p-r">—</span></td><td>18.6</td></tr>
+        <tr><td>paper like tablet</td><td>480</td><td><span class="pill p-r">—</span></td><td>13.8</td></tr>
+        <tr><td>nxtpaper tablet(品牌词)</td><td>260</td><td><span class="pill p-g">#1</span></td><td>10.1</td></tr>
+      </tbody></table>
+      <div class="note">漏走月搜索需求合计 ≈10,510，一次都没接住。每高优词配落地页蓝图+PAA选题池。</div>
+    </div>
+  </div>
+</section>
+
+<!-- M13 -->
+<section id="m13">
+  <div class="sechd"><span class="mid">M13</span><h2>社区 & 视频 surface</h2><span class="badge b-measured">实测</span></div>
+  <div class="subtitle">GEO 与 SEO 两条独立的路，指向同两个 surface——一份内容同时吃 Google 排名 + AI 引用。</div>
+  <div class="row2">
+    <div><h4>相关讨论最集中的社区（按命中贴数）</h4><div class="chartbox sm"><canvas id="m13Reddit"></canvas></div>
+      <div class="note">隐藏受众社区：屏幕敏感/护眼人群——天然受众却几乎没人讲本品，切入点明确。</div>
+    </div>
+    <div><h4>本周可切入选题（处方落地）</h4>
+      <table><thead><tr><th>动作</th><th>surface</th><th>双引擎</th></tr></thead><tbody>
+        <tr><td>真实答疑/晒单(非硬广)</td><td>r/eink · r/ereader</td><td><span class="pill p-g">是</span></td></tr>
+        <tr><td>vs 竞品对比视频</td><td>YouTube</td><td><span class="pill p-g">是</span></td></tr>
+        <tr><td>高赞问题→官网FAQ/落地页</td><td>Reddit→官网</td><td><span class="pill p-g">是</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- X1 -->
+<section id="x1">
+  <div class="sechd"><span class="mid">X1</span><h2>跨模块诊断引擎</h2><span class="badge b-real">规则内置</span></div>
+  <div class="subtitle">单模块只给指标，价值在跨模块的收敛判断。三条内置诊断规则：</div>
+  <div class="row3">
+    <div class="diag warn"><div class="t">① 覆盖 vs 排位</div>提及率低(26.3%) + 均位靠前(#1.9) → <b>覆盖型缺口</b>。处方=扩场景、铺第三方角色内容，而非提排位。</div>
+    <div class="diag warn"><div class="t">② SEO ∩ GEO 收敛</div>GEO品类层出现率8% + SEO品类词上榜0 → <b>同一个洞</b>：占住品牌名、丢掉品类需求。优先补品类内容。</div>
+    <div class="diag ok"><div class="t">③ 内容→销量闭环</div>M6 峰值 r=0.73 + M8 BSR跃升 → <b>闭环成立</b>，可加码投放；按3–4天滞后设周脉冲。</div>
+  </div>
+  <div class="diag info" style="margin-top:12px"><div class="t">诊断收敛点</div>M1(AI引用) ∩ M4(信源) ∩ M12(SERP) ∩ M13(社区/视频) 共同指向同一批「高引用但本品缺席」的 surface → 合并去重、按 Source Gap 分排序 → 产出唯一「内容铺设总清单」(见X2)。</div>
+</section>
+
+<!-- X2 -->
+<section id="x2">
+  <div class="sechd"><span class="mid">X2</span><h2>处方清单 · 本周可动手</h2><span class="badge b-real">生成器</span></div>
+  <div class="subtitle">各模块的原子 Suggestion 聚合去重、排优先级，优先「双引擎」(同喂 Google 排名 + AI 引用) 且优先级最高的。点表头可排序。</div>
+  <table class="presc" id="prescTable"><thead><tr>
+    <th data-k="action">动作</th><th data-k="surface">目标 surface</th><th data-k="mod">来源模块</th>
+    <th data-k="pri">优先级 ▾</th><th data-k="dual">双引擎</th><th data-k="ev">支撑证据</th>
+  </tr></thead><tbody></tbody></table>
+</section>
+
+<!-- X5 -->
+<section id="x5">
+  <div class="sechd"><span class="mid">X5</span><h2>架构 & 数据流</h2><span class="badge b-real">系统设计</span></div>
+  <div class="subtitle">1 份配置(L1品牌无关) 驱动 5 层管线，跑出 14 模块，汇入诊断引擎与处方生成器，装配成报告。</div>
+  <div class="mermaid" id="flow">
+flowchart LR
+  CFG["L1 config.json<br/>品牌无关配置"]:::cfg
+  subgraph L2["L2 采集层 (采集器可插拔)"]
+    A1[AI引擎提问]; A2[SERP/PAA]; A3[电商产品/评论]; A4[搜索热度Trends]; A5[社区/视频]; A6[PR发稿]
+  end
+  subgraph L3["L3 清洗层"]
+    C1[硬匹配→黑名单→语义LLM→去重]
+  end
+  subgraph L4["L4 分析层 · 14模块"]
+    M1G[M1 GEO]; M2M[M2 心智词]; M3C[M3 竞品]; M4S[M4 信源];
+    M5P[M5 PR]; M6A[M6 归因]; M7K[M7 达人]; M8B[M8 战役];
+    M9H[M9 清洗];M10S[M10 语义];M11V[M11 VOC];M12E[M12 SEO];M13R[M13 社区视频]
+  end
+  subgraph X["综合层"]
+    X1D[X1 诊断引擎]; X2P[X2 处方生成器]
+  end
+  OUT["L5 报告装配<br/>HTML / PPT / PDF"]:::out
+  CFG --> L2 --> L3 --> L4 --> X --> OUT
+  A6 --> M5P; A4 --> M6A; A3 --> M11V; A2 --> M12E; A5 --> M13R
+  M1G -.Source Gap.-> X1D; M12E -.品类词缺口.-> X1D; M6A -.闭环.-> X1D
+  X1D --> X2P
+  classDef cfg fill:#e8792b,color:#fff,stroke:#b95e12;
+  classDef out fill:#1f8a5b,color:#fff,stroke:#146b45;
+  </div>
+  <div class="flow" style="margin-top:12px">换品牌/品类 = 只改 <b>L1 config.json</b>（第①份交付文件），L2–L5 算法零改动。付费源(Apify/DataForSEO/OpenRouter)与免费源(浏览器/Trends/GDELT/Reddit)实现同一采集器接口，可切换。</div>
+</section>
+
+<!-- M14 -->
+<section id="m14">
+  <div class="sechd"><span class="mid">M14</span><h2>能力全景 / 模块注册表</h2><span class="badge b-real">元数据</span></div>
+  <div class="subtitle">本次点亮 13/31 分析模块，其余可按需解锁。新增维度=注册一个模块(声明五段规格)即接入。</div>
+  <div class="capgrid" id="m14grid"></div>
+</section>
+
+</main>
+</div>
+
+<script>
+const BRAND='#e8792b', BLUE='#2f5fd0', GREEN='#1f8a5b', AMBER='#c07a00', RED='#c8102e', PURPLE='#6b46c1', GREY='#aab3c2';
+Chart.defaults.font.family="-apple-system,'Segoe UI','Microsoft YaHei',sans-serif";
+Chart.defaults.font.size=11; Chart.defaults.color='#616a79'; Chart.defaults.plugins.legend.labels.boxWidth=10;
+const noGrid={grid:{display:false}}, softGrid={grid:{color:'#eef2f8'},border:{display:false}};
+
+/* ---- module registry (overview + M14) ---- */
+const MODS=[
+ ['M1','GEO/AI可见度',1],['M2','心智词覆盖',1],['M3','竞品对比',1],['M4','信源结构',1],
+ ['M5','PR投放结构',1],['M6','滞后归因',1],['M7','达人社区',1],['M8','对打战役',1],
+ ['M9','数据清洗',1],['M10','语义战场',1],['M11','电商VOC',1],['M12','SEO战场',1],
+ ['M13','社区视频',1],['竞品爆款逆向','未解锁',0],['达人内容公式库','未解锁',0],
+ ['精选摘要占位','未解锁',0],['贸易流雷达','未解锁',0],['招聘信号','未解锁',0],['情报周报','未解锁',0]
+];
+document.getElementById('ovMods').innerHTML=MODS.filter(m=>m[2]).map(m=>
+  `<div class="cap on"><div class="s" style="color:var(--green)">● 运行中</div>${m[0]} ${m[1]}</div>`).join('');
+document.getElementById('m14grid').innerHTML=MODS.map(m=>
+  m[2]?`<div class="cap on"><div class="s" style="color:var(--green)">● 已交付</div>${m[0]} ${m[1]}</div>`
+      :`<div class="cap off"><div class="s" style="color:#9aa3b2">🔒 可解锁</div>${m[0]}</div>`).join('');
+
+/* ---- overview ---- */
+new Chart(ovGeo,{type:'bar',data:{labels:['出现率','排位','声量份额','官网被引'],
+ datasets:[{label:'得分',data:[16.4,23.9,3.5,0.6],backgroundColor:BRAND,borderRadius:5},
+           {label:'满分',data:[40,25,20,15],backgroundColor:'#e6eaf2',borderRadius:5}]},
+ options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{...softGrid,stacked:false},y:noGrid},plugins:{legend:{position:'bottom'}}}});
+new Chart(ovBrand,{type:'bar',data:{labels:['竞品A','竞品B','竞品C','本品牌'],
+ datasets:[{data:[64.5,38.2,31.6,26.3],backgroundColor:[GREY,GREY,GREY,BRAND],borderRadius:5}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{...softGrid,ticks:{callback:v=>v+'%'}},x:noGrid}}});
+
+/* ---- M1 funnel ---- */
+new Chart(m1Funnel,{type:'bar',data:{labels:['品类发现','痛点场景','属性规格','购买决策','对比型','品牌直接'],
+ datasets:[{data:[8,25,25,25,100,100],backgroundColor:['#f3c0c9','#f0b866','#f0b866','#f0b866',GREEN,GREEN],borderRadius:5}]},
+ options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{...softGrid,max:100,ticks:{callback:v=>v+'%'}},y:noGrid}}});
+/* M1 matrix */
+const engines=['Perplexity','ChatGPT','Gemini','DeepSeek'];
+const qs=[['品类发现: bright room TV',['none','none','none','none']],
+ ['品类发现: budget 4K TV',['part','none','none','none']],
+ ['痛点: no motion blur sports',['full','none','none','part']],
+ ['属性: brightest daytime TV',['part','none','none','none']],
+ ['对比: 本品 vs 竞品A vs B',['full','full','full','full']],
+ ['品牌直接: 本品 worth it',['full','full','full','full']],
+ ['购买: where to buy cheapest',['part','none','none','none']]];
+const mp={full:'c-full',part:'c-part',none:'c-none'},ml={full:'#1',part:'#2',none:'—'};
+let mx=document.getElementById('m1Matrix');
+mx.style.gridTemplateColumns='minmax(180px,1.6fr) repeat(4,1fr)';
+mx.innerHTML='<div class="h">问题 \\ 引擎</div>'+engines.map(e=>`<div class="h" style="text-align:center">${e}</div>`).join('')
+ +qs.map(r=>`<div class="q">${r[0]}</div>`+r[1].map(c=>`<div class="cell ${mp[c]}">${ml[c]}</div>`).join('')).join('');
+
+/* ---- M2 ---- */
+new Chart(m2Bar,{type:'bar',data:{labels:['品牌技术词','护眼体验','核心任务','类纸显示','垂直任务','价格带','性价比','人群','泛品类'],
+ datasets:[{data:[100,75,66.7,50,33.3,25,0,0,0],
+  backgroundColor:['#1f8a5b','#f0b866','#f0b866','#f0b866','#c9d2df','#c9d2df','#f3c0c9','#f3c0c9','#f3c0c9'],borderRadius:4}]},
+ options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{...softGrid,max:100,ticks:{callback:v=>v+'%'}},y:noGrid}}});
+
+/* ---- M3 ---- */
+new Chart(m3Bar,{type:'bar',data:{labels:['竞品A','竞品B','竞品C','本品牌'],
+ datasets:[{label:'AI提及率%',data:[64.5,38.2,31.6,26.3],backgroundColor:[GREY,GREY,GREY,BRAND],borderRadius:5},
+           {label:'官网提及率%',data:[10.5,2.6,2.6,5.3],backgroundColor:[BLUE,BLUE,BLUE,'#8aa8e8'],borderRadius:5}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:softGrid,x:noGrid}}});
+
+/* ---- M4 ---- */
+new Chart(m4Type,{type:'doughnut',data:{labels:['垂直媒体','社交社区','品牌基建','顶级媒体','垂直评测'],
+ datasets:[{data:[31.3,25.2,17.9,17.9,7.2],backgroundColor:[BLUE,PURPLE,BRAND,'#5b6472',GREEN]}]},
+ options:{maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'right'}}}});
+new Chart(m4Content,{type:'bar',data:{labels:['榜单推荐','产品介绍','产品评测','竞品对比','使用指导'],
+ datasets:[{data:[58.3,17.6,12.3,8.0,3.7],backgroundColor:BLUE,borderRadius:5}]},
+ options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{...softGrid,ticks:{callback:v=>v+'%'}},y:noGrid}}});
+
+/* ---- M5 cadence ---- */
+const days=Array.from({length:30},(_,i)=>'06-'+String(i+1).padStart(2,'0'));
+const cad=[8,12,6,9,14,7,10,9,11,9,13,10,12,10,15,18,22,28,180,45,30,22,18,14,10,9,11,8,7,6];
+new Chart(m5Cadence,{type:'bar',data:{labels:days,datasets:[{data:cad,backgroundColor:cad.map(v=>v>=180?RED:v>=40?BRAND:'#f2b98a'),borderRadius:3}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y+' 篇'}}},scales:{y:softGrid,x:{...noGrid,ticks:{maxTicksLimit:8}}}}});
+
+/* ---- M6 lag ---- */
+const lags=Array.from({length:15},(_,i)=>i);
+const rvals=[0.05,0.18,0.42,0.73,0.731,0.66,0.61,0.5,0.38,0.3,0.22,0.11,0.02,-0.12,-0.28];
+new Chart(m6Lag,{type:'bar',data:{labels:lags,datasets:[{data:rvals,backgroundColor:rvals.map((v,i)=>i===3||i===4?BRAND:'#bcc6d6'),borderRadius:4}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'r = '+c.parsed.y}}},
+  scales:{y:{...softGrid,title:{display:true,text:'Pearson r'}},x:{...noGrid,title:{display:true,text:'发稿后第 N 天'}}}}});
+
+/* ---- M7 ---- */
+new Chart(m7Kol,{type:'bar',data:{labels:['达人1','达人2','达人3','达人4','达人5','其余12位'],
+ datasets:[{data:[635,146,8,7,6,159],backgroundColor:['#b91c1c',BRAND,GREY,GREY,GREY,GREY],borderRadius:4}]},
+ options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.x+'K 播放'}}},scales:{x:softGrid,y:noGrid}}});
+new Chart(m7Reddit,{type:'bar',data:{labels:['r/tablets','r/androidtablets','r/piano','r/trumpet','r/musicians','其他'],
+ datasets:[{data:[14,9,6,5,4,20],backgroundColor:PURPLE,borderRadius:4}]},
+ options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:softGrid,y:noGrid}}});
+
+/* ---- M8 ---- */
+const wk=['04-02','04-16','04-30','05-14','05-28','06-11','06-25','06-30'];
+new Chart(m8Search,{type:'line',data:{labels:wk,datasets:[
+ {label:'本品牌',data:[100,120,150,300,400,900,1300,1350],borderColor:BRAND,backgroundColor:'transparent',tension:.35,borderWidth:2.5},
+ {label:'竞品A',data:[6000,6200,5800,6100,5500,4200,3000,2600],borderColor:'#4a90d9',backgroundColor:'transparent',tension:.35,borderWidth:1.5},
+ {label:'竞品B',data:[1800,2000,1900,2100,1700,1400,900,850],borderColor:GREY,backgroundColor:'transparent',tension:.35,borderWidth:1.5}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:softGrid,x:noGrid}}});
+new Chart(m8Bsr,{type:'line',data:{labels:wk,datasets:[
+ {label:'本品新品',data:[null,null,null,null,120000,80000,40000,33000],borderColor:BRAND,backgroundColor:'transparent',tension:.3,borderWidth:2.5},
+ {label:'竞品A',data:[1200,1100,1000,900,850,800,750,700],borderColor:'#4a90d9',backgroundColor:'transparent',tension:.3,borderWidth:1.5}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>'BSR #'+c.parsed.y}}},
+  scales:{y:{type:'logarithmic',reverse:true,...softGrid,title:{display:true,text:'BSR (越高越好)'}},x:noGrid}}});
+
+/* ---- M9 funnel bars ---- */
+const fstages=[['唯一文章',5175,'#5b6472'],['①硬匹配后',3323,'#7a8395'],['②黑名单后',770,'#9aa3b2'],['③语义相关后',207,BRAND],['④去重·有效',187,GREEN]];
+document.getElementById('m9Funnel').innerHTML=fstages.map(s=>{
+ const w=(s[1]/5175*100).toFixed(1);
+ return `<div class="r"><div>${s[0]}</div><div class="track"><div class="fill" style="width:${w}%;background:${s[2]}"></div></div><div style="text-align:right">${s[1].toLocaleString()}</div></div>`;
+}).join('');
+
+/* ---- M10 sentiment ---- */
+new Chart(m10Sent,{type:'bar',data:{labels:['本品牌','竞品B'],datasets:[
+ {label:'正面',data:[60.5,70.6],backgroundColor:GREEN,borderRadius:3},
+ {label:'中性',data:[36.4,24.1],backgroundColor:'#cbd3df',borderRadius:3},
+ {label:'负面',data:[3.1,5.3],backgroundColor:RED,borderRadius:3}]},
+ options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{x:{stacked:true,...softGrid,ticks:{callback:v=>v+'%'}},y:{stacked:true,...noGrid}}}});
+
+/* ---- M11 star ---- */
+new Chart(m11Star,{type:'bar',data:{labels:['本品-旗舰','本品-中端','本品-入门','竞品A','竞品C'],datasets:[
+ {label:'5★',data:[60,55,50,58,45],backgroundColor:'#1f8a5b',borderRadius:2},
+ {label:'4★',data:[18,20,22,20,18],backgroundColor:'#7ec89f',borderRadius:2},
+ {label:'3★',data:[8,10,10,8,12],backgroundColor:'#cbd3df',borderRadius:2},
+ {label:'2★',data:[6,7,8,6,10],backgroundColor:'#f0a3a3',borderRadius:2},
+ {label:'1★',data:[8,8,10,8,15],backgroundColor:'#c8102e',borderRadius:2}]},
+ options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{x:{stacked:true,...softGrid,ticks:{callback:v=>v+'%'}},y:{stacked:true,...noGrid}}}});
+
+/* ---- M12 ICE ---- */
+new Chart(m12Ice,{type:'bar',data:{labels:['note taking','color e ink','remarkable alt','paper like','品牌词','matte screen'],
+ datasets:[{data:[51,30.8,18.6,13.8,10.1,6],backgroundColor:['#b91c1c',BRAND,BRAND,'#f2b98a','#c9d2df','#c9d2df'],borderRadius:4}]},
+ options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'ICE '+c.parsed.x}}},scales:{x:softGrid,y:noGrid}}});
+
+/* ---- M13 ---- */
+new Chart(m13Reddit,{type:'bar',data:{labels:['r/eink','r/ereader','r/Onyx_Boox','r/本品','r/竞品C','r/敏感人群'],
+ datasets:[{data:[18,10,7,5,4,1],backgroundColor:['#c9d2df','#c9d2df','#c9d2df',BRAND,GREY,'#f0b866'],borderRadius:4}]},
+ options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:softGrid,y:noGrid}}});
+
+/* ---- X2 prescriptions ---- */
+const PRESC=[
+ ['在权威测评站投稿/寄样','authority-review.com','M1·M4',78,1,'Source Gap分最高'],
+ ['tablet for note taking 落地页','SEO landing','M12',51,1,'ICE第一·零竞争空位'],
+ ['r/eink 真实答疑晒单','r/eink','M13',44,1,'隐藏受众社区'],
+ ['color e ink 选购指南页','SEO landing','M12',31,1,'月搜2400·缺席'],
+ ['vs 竞品C 对比视频','YouTube','M13·M11',26,1,'竞品拍不出的差异点'],
+ ['投放节奏改周脉冲','PR排期','M6',22,0,'峰值滞后3–4天'],
+ ['Battlecard 对位话术上线','达人brief','M11',18,0,'竞品差评根因'],
+];
+function renderPresc(rows){
+ document.querySelector('#prescTable tbody').innerHTML=rows.map(r=>
+  `<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="pill p-k">${r[2]}</span></td>
+   <td><b>${r[3]}</b></td><td>${r[4]?'<span class="pill p-g">是</span>':'<span class="pill p-k">否</span>'}</td><td>${r[5]}</td></tr>`).join('');
+}
+let sortDesc=true;
+renderPresc([...PRESC].sort((a,b)=>b[3]-a[3]));
+document.querySelectorAll('#prescTable th').forEach((th,i)=>th.onclick=()=>{
+ const idx=[0,1,2,3,4,5][i]; sortDesc=!sortDesc;
+ renderPresc([...PRESC].sort((a,b)=> (typeof a[idx]==='number')?(sortDesc?b[idx]-a[idx]:a[idx]-b[idx]):(sortDesc?String(b[idx]).localeCompare(a[idx]):String(a[idx]).localeCompare(b[idx]))));
+});
+
+/* ---- mermaid ---- */
+mermaid.initialize({startOnLoad:true,theme:'neutral',flowchart:{curve:'basis'}});
+
+/* ---- nav active on scroll ---- */
+const links=[...document.querySelectorAll('#nav a')], secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){
+ const id='#'+e.target.id; links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id));
+}})},{rootMargin:'-45% 0px -50% 0px'});
+secs.forEach(s=>s&&obs.observe(s));
+links.forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'});});
+</script>
+</body>
+</html>

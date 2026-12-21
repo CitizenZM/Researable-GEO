@@ -1,0 +1,195 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BrandVisibilitySystemConfig",
+  "description": "品牌无关配置。换品牌/品类只改这一份文件，L2-L5算法不动。__注释字段以 _note 结尾，非运行时必需。",
+  "type": "object",
+  "required": ["brand", "competitors", "category", "mindword_taxonomy", "question_set", "ai_engines", "keyword_set", "channels"],
+  "properties": {
+
+    "meta": {
+      "type": "object",
+      "properties": {
+        "run_id": { "type": "string", "description": "本轮运行唯一ID" },
+        "run_mode": { "type": "string", "enum": ["one_shot", "recurring"], "description": "一次性诊断 / 周期监控" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "locale": { "type": "string", "example": "en-US" }
+      }
+    },
+
+    "brand": {
+      "type": "object",
+      "required": ["name", "official_domains"],
+      "properties": {
+        "name": { "type": "string", "example": "本品牌" },
+        "official_domains": { "type": "array", "items": { "type": "string" }, "example": ["brand.com", "us.brand.com"], "description": "用于官网提及率M1" },
+        "brand_tech_terms": { "type": "array", "items": { "type": "string" }, "example": ["技术词A", "技术词B"], "description": "品牌专属技术名，区分品牌资产防守" },
+        "product_skus": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["sku", "tier"],
+            "properties": {
+              "sku": { "type": "string", "example": "SKU-旗舰-01" },
+              "tier": { "type": "string", "enum": ["flagship", "mid", "entry", "vertical"] },
+              "asin": { "type": "string", "description": "Amazon回源，可空" },
+              "bestbuy_sku": { "type": "string", "description": "特定品类第一渠道，可空" },
+              "price": { "type": "number" },
+              "core_usp": { "type": "string", "description": "喂M11角色化处方" },
+              "target_scene": { "type": "string", "example": "亮房间观影/4K120游戏" }
+            }
+          }
+        }
+      }
+    },
+
+    "competitors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "domains"],
+        "properties": {
+          "name": { "type": "string", "example": "竞品A" },
+          "domains": { "type": "array", "items": { "type": "string" } },
+          "skus": { "type": "array", "items": { "type": "string" } },
+          "tier": { "type": "string", "enum": ["flagship", "mid", "vertical", "substitute"] },
+          "role_note": { "type": "string", "example": "覆盖最广/垂直强项/性价比走量" }
+        }
+      }
+    },
+
+    "category": {
+      "type": "object",
+      "required": ["name", "market"],
+      "properties": {
+        "name": { "type": "string", "example": "电视/平板/空调..." },
+        "market": { "type": "string", "example": "US" },
+        "currency": { "type": "string", "example": "USD" },
+        "price_bands": { "type": "array", "items": { "type": "string" }, "example": ["<$500", "$500-1000", "$1000-2000", ">$2000"] },
+        "spec_axes": { "type": "array", "items": { "type": "string" }, "example": ["尺寸段", "面板技术", "刷新率"], "description": "分层用规格轴" },
+        "category_special_rules": {
+          "type": "object",
+          "description": "品类特例，通过权重/白名单表达",
+          "properties": {
+            "authority_sources": { "type": "array", "items": { "type": "string" }, "example": ["rtings.com", "wirecutter"], "description": "该品类权威信源(权重高)" },
+            "must_include_channels": { "type": "array", "items": { "type": "string" }, "example": ["bestbuy.com"], "description": "不可只看Amazon的品类补渠道" }
+          }
+        }
+      }
+    },
+
+    "mindword_taxonomy": {
+      "type": "array",
+      "description": "~15类心智词。M2覆盖分层用。",
+      "items": {
+        "type": "object",
+        "required": ["name", "intent_type", "funnel_layer"],
+        "properties": {
+          "name": { "type": "string", "example": "护眼/游戏/亮房间..." },
+          "intent_type": { "type": "string", "enum": ["brand_tech", "experience", "task", "price", "audience", "generic"] },
+          "funnel_layer": { "type": "string", "enum": ["category_discovery", "pain_point", "attribute", "comparison", "brand_direct", "purchase"] },
+          "seed_queries": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+
+    "question_set": {
+      "type": "array",
+      "description": "11(快诊)-38(深诊)问。M1提问。",
+      "items": {
+        "type": "object",
+        "required": ["text", "funnel_layer"],
+        "properties": {
+          "id": { "type": "string" },
+          "text": { "type": "string", "example": "best TV for a bright living room 2026" },
+          "funnel_layer": { "type": "string", "enum": ["category_discovery", "pain_point", "attribute", "comparison", "brand_direct", "purchase"] },
+          "mindword_class": { "type": "string", "description": "映射到taxonomy.name" },
+          "same_stage_competitors": { "type": "array", "items": { "type": "string" }, "description": "该问题同台竞品，逐问矩阵用" }
+        }
+      }
+    },
+
+    "ai_engines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "properties": {
+          "name": { "type": "string", "example": "Perplexity/ChatGPT/Gemini/DeepSeek/Google AI Mode" },
+          "type": { "type": "string", "enum": ["web_retrieval", "training_knowledge"], "description": "联网检索 / 训练知识(无联网,标注近似)" },
+          "collector": { "type": "string", "enum": ["api", "browser", "web_search_approx"], "description": "采集器实现(付费API/浏览器/近似)" }
+        }
+      }
+    },
+
+    "keyword_set": {
+      "type": "array",
+      "description": "SEO品类关键词。M12用。",
+      "items": {
+        "type": "object",
+        "required": ["term", "intent"],
+        "properties": {
+          "term": { "type": "string", "example": "best gaming TV" },
+          "intent": { "type": "string", "enum": ["informational", "commercial", "transactional", "navigational"] },
+          "mapped_usp": { "type": "string", "description": "对应主品卖点，算卖点相关度" },
+          "monthly_volume": { "type": ["number", "null"], "description": "免费源估算时标注estimated" },
+          "volume_confidence": { "type": "string", "enum": ["real", "estimated"], "default": "estimated" }
+        }
+      }
+    },
+
+    "channels": {
+      "type": "object",
+      "properties": {
+        "ecom_marketplaces": { "type": "array", "items": { "type": "string" }, "example": ["amazon.com", "bestbuy.com"] },
+        "communities": { "type": "array", "items": { "type": "string" }, "example": ["r/4kTV", "r/hometheater", "r/Hisense", "r/projectors"] },
+        "video_platforms": { "type": "array", "items": { "type": "string" }, "example": ["youtube.com"] },
+        "pr_sources": { "type": "array", "items": { "type": "string" }, "example": ["google_news", "gdelt"] }
+      }
+    },
+
+    "weights": {
+      "type": "object",
+      "description": "打分权重，可调。默认见数据字典。",
+      "properties": {
+        "geo_score": {
+          "type": "object",
+          "properties": {
+            "appearance": { "type": "number", "default": 40 },
+            "rank": { "type": "number", "default": 25 },
+            "sov": { "type": "number", "default": 20 },
+            "official_cited": { "type": "number", "default": 15 }
+          }
+        },
+        "ice": {
+          "type": "object",
+          "properties": {
+            "intent_weight": {
+              "type": "object",
+              "description": "各意图类型权重",
+              "example": { "commercial": 1.0, "transactional": 1.2, "informational": 0.7, "navigational": 0.4 }
+            },
+            "attackability_factor_note": "可攻性 = f(竞争度, 是否有精选摘要/PAA空位)，输出[0,1]"
+          }
+        }
+      }
+    },
+
+    "domain_blacklist": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "M9清洗用。优惠聚合/无关品类/转载源。",
+      "example": ["slickdeals.net", "dealnews.com", "*.local-tv-station.*"]
+    },
+
+    "integrity_rules": {
+      "type": "object",
+      "description": "系统级校验，非可选。X4。",
+      "properties": {
+        "causation_r_threshold": { "type": "number", "default": 0.6, "description": "|r|<阈值只描述不断因" },
+        "no_fabrication": { "type": "boolean", "default": true },
+        "confidence_labels": { "type": "array", "items": { "type": "string" }, "default": ["real", "measured", "sample", "estimated"] }
+      }
+    }
+  }
+}
